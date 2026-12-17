@@ -181,14 +181,22 @@ async function doLogin() {
 if (sessionStorage.getItem('fw_auth') === '1') {
     document.getElementById('loginGate').style.display = 'none';
 }
+document.addEventListener('DOMContentLoaded', () => {
+    const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (isLocal) {
+        document.querySelectorAll('.local-only-nav').forEach(el => {
+            el.style.display = el.getAttribute('data-display') || 'inline-block';
+        });
+    }
+});
 </script>
 
 <div id="appContent" style="display:none;">
 <div class="header">
     <h1>⚡ <span>Navis Firmware Flasher</span> <small style="font-size: 11px; font-weight: normal; color: var(--text2); background: var(--bg3); border: 1px solid var(--border); padding: 2px 8px; border-radius: 12px; margin-left: 10px; vertical-align: middle; display: inline-block;">Web v3.7 (21/08/2026)</small></h1>
     <p>Flash ESP32 firmware trực tiếp từ trình duyệt qua USB</p>
-    <div style="margin-top:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-        <a href="ota-quick.html" style="padding:7px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-size:12px;font-weight:600;">🚀 Mở trang Update OTA Nhanh (Dò lọc &amp; 1-Click)</a>
+    <div class="local-only-nav" data-display="flex" style="display:none;margin-top:10px;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <a href="ota-quick.html" style="padding:7px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-size:12px;font-weight:600;">🚀 Mở trang Update OTA Nhanh (Local · Dò lọc &amp; 1-Click)</a>
         <a href="encrypt.html" style="padding:7px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text2);text-decoration:none;font-size:12px;font-weight:600;">🔐 Mã hóa .bin.enc</a>
     </div>
 </div>
@@ -354,7 +362,7 @@ if (sessionStorage.getItem('fw_auth') === '1') {
 
     <!-- OTA Update -->
     <div class="card">
-        <div class="card-title">☁️ OTA Update (Cập nhật từ xa) <a href="ota-quick.html" style="margin-left:auto;font-size:12px;color:var(--accent2);text-decoration:none;font-weight:600;">🚀 Chuyển sang trang Update Nhanh nhiều máy →</a></div>
+        <div class="card-title">☁️ OTA Update (Cập nhật từ xa) <a href="ota-quick.html" class="local-only-nav" data-display="inline" style="display:none;margin-left:auto;font-size:12px;color:var(--accent2);text-decoration:none;font-weight:600;">🚀 Chuyển sang trang Update Nhanh nhiều máy (Local) →</a></div>
         <div style="padding:8px 12px;background:var(--bg);border-radius:8px;margin-bottom:10px;font-size:13px;display:flex;align-items:center;gap:8px;">
             <span style="color:var(--text2);">Device ID:</span>
             <strong id="otaDeviceIdDisplay" style="color:var(--accent2);">—</strong>
