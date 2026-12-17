@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navis Quick OTA Updater</title>
+<meta name="description" content="Dò lọc thiết bị theo FW & mã trạm, cập nhật OTA nhanh 1-click lần lượt">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="firmware-catalog.js"></script>
+<style>
+:root {
+    --bg: #0f0f13; --bg2: #1a1a24; --bg3: #24243a;
+    --text: #e8e8f0; --text2: #8888a8;
+    --accent: #6366f1; --accent2: #818cf8;
+    --green: #22c55e; --green2: #16a34a;
+    --orange: #f59e0b; --red: #ef4444; --cyan: #06b6d4;
+    --border: #2a2a3e; --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+.header {
+    background: linear-gradient(135deg, var(--bg2), var(--bg3));
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.header-left h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.header-left h1 span { background: linear-gradient(135deg, var(--accent), var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.header-left p { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav-pill {
+    padding: 8px 14px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600; transition: all 0.2s;
+}
+.nav-pill:hover { border-color: var(--accent); color: var(--accent2); }
+
+.container { max-width: 1280px; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.top-grid { display: grid; grid-template-columns: 1.05fr 1.35fr; gap: 16px; }
+@media (max-width: 960px) { .top-grid { grid-template-columns: 1fr; } }
+
+.card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; transition: border-color 0.2s;
+}
+.card-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+.badge-ok { background: rgba(34,197,94,.15); color: var(--green); }
+.badge-warn { background: rgba(245,158,11,.15); color: var(--orange); }
+.badge-err { background: rgba(239,68,68,.15); color: var(--red); }
+.badge-info { background: rgba(99,102,241,.18); color: var(--accent2); }
+.board-pill { display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; font-family:monospace; white-space:nowrap; }
+.board-v4new2 { background:rgba(34,197,94,.16); color:#4ade80; border:1px solid rgba(34,197,94,.35); }
+.board-v3 { background:rgba(168,85,247,.18); color:#c084fc; border:1px solid rgba(168,85,247,.38); }
+.board-special { background:rgba(249,115,22,.18); color:#fb923c; border:1px solid rgba(249,115,22,.4); }
+.board-wifi { background:rgba(56,189,248,.16); color:#38bdf8; border:1px solid rgba(56,189,248,.35); }
+.board-warn { background:rgba(234,179,8,.18); color:#facc15; border:1px solid rgba(234,179,8,.4); }
+.board-pro { background:rgba(99,102,241,.2); color:#a5b4fc; border:1px solid rgba(99,102,241,.45); }
+.board-blocked { background:rgba(239,68,68,.2); color:#f87171; border:1px solid rgba(239,68,68,.45); }
+.board-unknown { background:rgba(148,163,184,.14); color:#94a3b8; border:1px solid rgba(148,163,184,.3); }
+
+.fw-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 600px) { .fw-summary { grid-template-columns: repeat(2, 1fr); } }
+.info-item { background: var(--bg); border-radius: 8px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.03); }
+.info-item .label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.4px; }
+.info-item .value { font-size: 13px; font-weight: 700; margin-top: 2px; font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.drop-mini {
+    border: 1.5px dashed var(--border); border-radius: 8px; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    cursor: pointer; transition: all 0.2s; background: rgba(0,0,0,.2);
+}
+.drop-mini:hover, .drop-mini.drag-over { border-color: var(--accent); background: rgba(99,102,241,.06); }
+input[type="file"] { display: none; }
+
+.form-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; align-items: end; }
+.col-3 { grid-column: span 3; }
+.col-4 { grid-column: span 4; }
+.col-5 { grid-column: span 5; }
+.col-6 { grid-column: span 6; }
+.col-12 { grid-column: span 12; }
+@media (max-width: 720px) {
+    .col-3, .col-4, .col-5, .col-6 { grid-column: span 6; }
+}
+
+.field label { display: block; font-size: 11px; color: var(--text2); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.field input, .field select {
+    width: 100%; padding: 9px 11px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 13px; font-family: 'Inter', monospace;
+    font-weight: 600; transition: border-color 0.2s;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+
+.btn {
+    padding: 9px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.18s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover:not(:disabled) { background: var(--accent2); transform: translateY(-1px); }
+.btn-green { background: var(--green2); color: #fff; }
+.btn-green:hover:not(:disabled) { background: var(--green); transform: translateY(-1px); }
+.btn-ghost { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent2); }
+.btn-orange { background: rgba(245,158,11,.16); color: var(--orange); border: 1px solid rgba(245,158,11,.35); }
+.btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+
+/* Stats & Quick filter tabs */
+.toolbar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+}
+.filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab-btn {
+    padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
+    background: var(--bg); color: var(--text2); border: 1px solid var(--border); transition: all 0.15s;
+}
+.tab-btn:hover { color: var(--text); border-color: var(--accent); }
+.tab-btn.active { background: rgba(99,102,241,.18); color: var(--accent2); border-color: var(--accent); }
+
+.check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); cursor: pointer; user-select: none; }
+.check-inline input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+
+/* Table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+    background: #151520; color: var(--text2); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 2;
+}
+tbody tr { border-bottom: 1px solid rgba(42,42,62,.65); transition: background 0.15s; }
+tbody tr:hover { background: rgba(99,102,241,.05); }
+tbody tr.row-done { background: rgba(34,197,94,.06); }
+tbody tr.row-sent { background: rgba(99,102,241,.07); }
+tbody tr.row-err { background: rgba(239,68,68,.06); }
+td { padding: 10px 12px; vertical-align: middle; }
+
+.dev-id { font-family: monospace; font-size: 14px; font-weight: 700; color: var(--text); }
+.dev-name { font-size: 12px; color: var(--text2); margin-top: 2px; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.raw-line { font-family: monospace; font-size: 11px; color: #707090; margin-top: 3px; max-width: 440px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+.dot-on { background: rgba(34,197,94,.14); color: var(--green); }
+.dot-off { background: rgba(239,68,68,.12); color: var(--red); }
+.sub-meta { font-size: 11px; color: var(--text2); margin-top: 3px; font-family: monospace; }
+
+.fw-tag { font-family: monospace; font-weight: 700; font-size: 13px; color: var(--cyan); }
+.fw-tag.old { color: var(--orange); }
+.fw-tag.match { color: var(--green); }
+
+.diag-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+.diag-pill { font-family: monospace; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--bg2); border: 1px solid var(--border); color: var(--text2); }
+
+.action-cell { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.ota-state-pill { font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; display: inline-block; }
+
+/* Console */
+.console {
+    background: #08080c; border-radius: 8px; padding: 10px 12px; font-family: 'Courier New', monospace;
+    font-size: 12px; height: 170px; overflow-y: auto; line-height: 1.55; border: 1px solid var(--border);
+}
+.console .line { white-space: pre-wrap; word-break: break-all; }
+.console .success { color: var(--green); }
+.console .error { color: var(--red); }
+.console .warn { color: var(--orange); }
+.console .info { color: var(--text2); }
+</style>
+</head>
+<body>
+
+<!-- Login Gate -->
+<div id="loginGate" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;">
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:36px;max-width:360px;width:90%;text-align:center;">
+        <div style="font-size:40px;margin-bottom:12px;">🚀</div>
+        <h2 style="font-size:20px;font-weight:700;margin-bottom:4px;">Quick OTA Updater</h2>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:24px;">Nhập tài khoản quản trị để tiếp tục</p>
+        <div style="text-align:left;margin-bottom:12px;">
+            <label style="display:block;font-size:11px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;">Username</label>
+            <input type="text" id="loginUser" autocomplete="username" style="width:100%;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;">
+        </div>
+        <div style="text-align:left;margin-bottom:20px;">
+            <label style="display:block;font-size:11px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;">Password</label>
+            <input type="password" id="loginPass" autocomplete="current-password" style="width:100%;padding:10px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;"
+                onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div id="loginError" style="color:var(--red);font-size:13px;margin-bottom:12px;display:none;">Sai tài khoản hoặc mật khẩu!</div>
+        <button onclick="doLogin()" class="btn btn-accent" style="width:100%;padding:12px;">Đăng nhập</button>
+    </div>
+</div>
+
+<div id="appContent" style="display:none;">
+    <div class="header">
+        <div class="header-left">
+            <h1>🚀 <span>Navis Quick OTA Updater</span> <span class="badge badge-info">Singapore V4 · 1-Click</span></h1>
+            <p>Dò thiết bị theo phiên bản FW & mã trạm — tự động patch Device ID vào file .bin và gửi OTA lần lượt</p>
+        </div>
+        <div class="nav-pills">
+            <a href="index.html" class="nav-pill">⚡ Trang Flash USB & QR</a>
+            <a href="encrypt.html" class="nav-pill">🔐 Mã hóa .bin.enc</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="top-grid">
+            <!-- Card 1: Firmware Binary Source -->
+            <div class="card">
+                <div class="card-title">
+                    📦 File Firmware Nguồn (.bin)
+                    <span class="badge badge-warn" id="fwBadge">Đang tải...</span>
+                </div>
+                <div class="field" style="margin-bottom:10px;">
+                    <label>Kho Phiên Bản FW (9 dòng mạch 43.175 + 18 bản lịch sử Git để Rollback)</label>
+                    <select id="versionSelect" onchange="onSelectCatalogVersion(this.value)">
+                        <option value="__default__">⏳ Đang tải danh sách phiên bản cũ &amp; các dòng mạch...</option>
+                    </select>
+                    <div id="versionNote" style="font-size:11.5px;color:var(--text2);margin-top:4px;line-height:1.45;"></div>
+                </div>
+                <div class="fw-summary">
+                    <div class="info-item"><div class="label">File đang dùng</div><div class="value" id="infoFile">—</div></div>
+                    <div class="info-item"><div class="label">Kích thước</div><div class="value" id="infoSize">—</div></div>
+                    <div class="info-item"><div class="label">FW trong .bin</div><div class="value" id="infoVersion" style="color:var(--green);">—</div></div>
+                    <div class="info-item"><div class="label">Loại mạch .bin</div><div class="value" id="infoBoard">—</div></div>
+                    <div class="info-item" style="grid-column:span 3;"><div class="label">Sơ đồ chân GPIO biên dịch trong .bin</div><div class="value" id="infoPins" style="font-size:11.5px;color:#a5b4fc;">—</div></div>
+                    <div class="info-item"><div class="label">ID gốc để Patch</div><div class="value" id="infoOrigId">—</div></div>
+                </div>
+
+                <div class="drop-mini" id="dropZone" onclick="document.getElementById('binInput').click()">
+                    <div style="font-size:12px;color:var(--text2);" id="dropLabel">
+                        📁 Kéo thả hoặc bấm để chọn file <strong>.bin</strong> / <strong>.bin.enc</strong> mới từ máy tính (thay cho bản mặc định)
+                    </div>
+                    <span class="btn btn-ghost btn-sm">Chọn file</span>
+                </div>
+                <input type="file" id="binInput" accept=".bin,.enc">
+
+                <div class="form-grid" style="margin-top:12px;">
+                    <div class="field col-6">
+                        <label>FW Version (nhãn hiển thị)</label>
+                        <input type="text" id="otaVersion" placeholder="VD: 43.174 V4NEW">
+                    </div>
+                    <div class="field col-6">
+                        <label>FW NUM trong .json (phải &gt; Fw2 hiện tại của máy)</label>
+                        <input type="number" id="otaVersionNum" placeholder="VD: 174" min="1">
+                    </div>
+                </div>
+                <div style="margin-top:10px;display:flex;flex-direction:column;gap:7px;">
+                    <label class="check-inline" style="color:#86efac;" title="Tự nhận diện V4NEW2 / V3 / V-CANO / V4ZENO / V4NEW1 / V4OLD / V2 / V1 của từng trạm để tự lấy đúng file .bin 43.175 chuẩn chân GPIO, tuyệt đối tránh nạp nhầm chân mất mạng!">
+                        <input type="checkbox" id="autoBoardMatchOtaCb" checked onchange="applyClientFilter()" style="accent-color:var(--green);">
+                        🛡️ <strong>Tự động chọn đúng bản FW 43.175 khớp chân Loại Mạch từng trạm</strong> (Chống sai chân mất kết nối)
+                    </label>
+                    <label class="check-inline" title="Khi bấm Send OTA cho máy Online, lưu thêm cả file .json để lỡ rớt mạng lúc tải thì khởi động lại vẫn tự nhận OTA">
+                        <input type="checkbox" id="sendAlsoSaveJsonCb" checked>
+                        Khi bấm <strong>📡 Send OTA</strong> đồng thời tạo luôn file <code>.json</code> dự phòng
+                    </label>
+                </div>
+            </div>
+
+            <!-- Card 2: Scan & Filter Controls -->
+            <div class="card">
+                <div class="card-title">
+                    🔍 Bộ lọc Dò Thiết Bị
+                    <span id="scanMetaBadge" class="badge badge-info" style="margin-left:auto;display:none;"></span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field col-4">
+                        <label>Mã Device / Tên trạm chứa</label>
+                        <input type="text" id="filterQuery" value="-TPN-" placeholder="VD: -TPN-, A-TPN- (trống = tất cả)"
+                            onkeydown="if(event.key==='Enter')scanDevices()">
+                    </div>
+                    <div class="field col-2" style="grid-column: span 2;">
+                        <label>ĐK FW 1</label>
+                        <select id="fwOpSelect" onchange="applyClientFilter()">
+                            <option value="gt" selected>FW &gt;</option>
+                            <option value="gte">FW &gt;=</option>
+                            <option value="lt">FW &lt;</option>
+                            <option value="lte">FW &lt;=</option>
+                            <option value="eq">FW =</option>
+                            <option value="all">Tất cả</option>
+                            <option value="unknown">Chưa rõ FW</option>
+                        </select>
+                    </div>
+                    <div class="field col-2" style="grid-column: span 2;">
+                        <label>Mốc FW 1</label>
+                        <input type="text" id="fwValInput" value="20" placeholder="VD: 20" oninput="applyClientFilter()">
+                    </div>
+                    <div class="field col-2" style="grid-column: span 2;">
+                        <label>ĐK FW 2 (Đến)</label>
+                        <select id="fwOp2Select" onchange="applyClientFilter()">
+                            <option value="lt" selected>FW &lt;</option>
+                            <option value="lte">FW &lt;=</option>
+                            <option value="gt">FW &gt;</option>
+                            <option value="gte">FW &gt;=</option>
+                            <option value="eq">FW =</option>
+                            <option value="all">Bỏ qua</option>
+                        </select>
+                    </div>
+                    <div class="field col-2" style="grid-column: span 2;">
+                        <label>Mốc FW 2 (trống=bỏ)</label>
+                        <input type="text" id="fwVal2Input" value="" placeholder="VD: 43.174" oninput="applyClientFilter()">
+                    </div>
+
+                    <div class="field col-3">
+                        <label>Loại Mạch Gateway</label>
+                        <select id="boardFilterSelect" onchange="applyClientFilter()">
+                            <option value="all" selected>🧩 Tất cả mạch</option>
+                            <option value="V4NEW2">V4NEW2 (Chuẩn LAN+4G)</option>
+                            <option value="V3">V3 (ETH · RS485 14/13/12)</option>
+                            <option value="VCANO">V-CANO (CLK0 · RS485 17/16)</option>
+                            <option value="V4ZENO">V4ZENO (CLK0 · SIM 26/27)</option>
+                            <option value="V4NEW1">V4NEW1 (Đảo SIM 14/33)</option>
+                            <option value="V4OLD">V4OLD (SIM 12/13/18)</option>
+                            <option value="VHITEK">V-HITEK</option>
+                            <option value="V2">V2 (Wi-Fi 4/15/2)</option>
+                            <option value="V1">V1 (Wi-Fi 4/5/16)</option>
+                            <option value="RUNNING_PRO">⚡ Đang chạy FW PRO</option>
+                            <option value="UNKNOWN">❓ Chưa rõ loại mạch</option>
+                            <option value="BLOCKED">🚫 Đã chặn (NM04 / IRO)</option>
+                        </select>
+                    </div>
+                    <div class="field col-3">
+                        <label>Lọc nhanh trên bảng</label>
+                        <input type="text" id="quickSubFilter" placeholder="ID, tên trạm, loại mạch, Rs..." oninput="applyClientFilter()">
+                    </div>
+                    <div class="field col-3">
+                        <label>Sắp xếp</label>
+                        <select id="sortSelect" onchange="applyClientFilter()">
+                            <option value="online-first" selected>🟢 Online lên đầu → Mã ID</option>
+                            <option value="id-asc">🔤 Mã Device (A → Z, 1 → 999)</option>
+                            <option value="fw-asc">🔢 Phiên bản FW (Thấp → Cao)</option>
+                            <option value="fw-desc">🔢 Phiên bản FW (Cao → Thấp)</option>
+                            <option value="seen-desc">🕒 Mới hoạt động gần nhất</option>
+                        </select>
+                    </div>
+                    <div class="col-3">
+                        <button class="btn btn-accent" id="scanBtn" onclick="scanDevices()" style="width:100%;height:37px;">
+                            🔍 Dò Thiết Bị
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="presetNeedUpdate()" title="Tự điền: FW > 20 VÀ FW < phiên bản file .bin hiện tại">
+                        ⏳ Xem máy cần Update (&gt; 20 &amp; &lt; bản .bin)
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="presetAlreadyUpdated()" title="Tự điền: FW >= phiên bản file .bin hiện tại để xem máy nào đã lên">
+                        ✅ Xem máy ĐÃ Update (&gt;= bản .bin)
+                    </button>
+                    <label class="check-inline" style="margin-left:auto;">
+                        <input type="checkbox" id="hideAlreadyTargetCb" onchange="applyClientFilter()">
+                        Ẩn máy trùng FW .bin
+                    </label>
+                    <label class="check-inline">
+                        <input type="checkbox" id="confirmEachCb">
+                        Hỏi xác nhận trước khi gửi
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Results Table -->
+        <div class="card">
+            <div class="toolbar">
+                <div class="filter-tabs">
+                    <button class="tab-btn active" data-tab="all" onclick="setTab('all')">Tất cả (<span id="cntAll">0</span>)</button>
+                    <button class="tab-btn" data-tab="online" onclick="setTab('online')">🟢 Online (<span id="cntOnline">0</span>)</button>
+                    <button class="tab-btn" data-tab="offline" onclick="setTab('offline')">🔴 Offline (<span id="cntOffline">0</span>)</button>
+                    <button class="tab-btn" data-tab="json" onclick="setTab('json')">☁️ Đã lưu JSON (<span id="cntJson">0</span>)</button>
+                    <button class="tab-btn" data-tab="pending" onclick="setTab('pending')">📡 Đã bắn OTA (<span id="cntSent">0</span>)</button>
+                    <button class="tab-btn" data-tab="done" onclick="setTab('done')">✅ Đã lên FW mới (<span id="cntDone">0</span>)</button>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span id="activeUploadsLabel" style="font-size:12px;color:var(--orange);font-weight:600;"></span>
+                    <button class="btn btn-ghost btn-sm" onclick="refreshSentDevices()" id="refreshSentBtn" style="display:none;">
+                        🔄 Kiểm tra lại các máy đã gửi
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrap" style="max-height:560px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:46px;">#</th>
+                            <th style="min-width:190px;">Thiết bị / Tên trạm</th>
+                            <th style="min-width:145px;">Kết nối</th>
+                            <th style="min-width:290px;">Phiên bản FW & Chẩn đoán</th>
+                            <th style="min-width:230px;text-align:right;">Thao tác Update</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deviceTableBody">
+                        <tr>
+                            <td colspan="5" style="text-align:center;padding:44px 20px;color:var(--text2);">
+                                Nhấn <strong>🔍 Dò Thiết Bị</strong> để tải danh sách trạm theo bộ lọc (VD: <code>-TPN-</code> và <code>FW &gt; 20</code>).
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Card 4: Console Log -->
+        <div class="card">
+            <div class="card-title">
+                📋 Nhật ký OTA phiên hiện tại
+                <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="document.getElementById('console').innerHTML=''">Xóa log</button>
+            </div>
+            <div class="console" id="console"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== Auth (dùng chung session với index.html) =====
+const VALID_HASH = 'b02c1fdc983a3cf1be910284eb20d7f5790017b4cb36f7a62686ddfdf8d60643';
+const API_BASE = 'https://asia-southeast1-weatherstationiotdaiviet.cloudfunctions.net/HttpPostRequestV4';
+const FW_AUTH_KEY = 'admin:13520918';
+const PLACEHOLDER = 'PLACEHOLDER_DEVICE_0000';
+
+const $ = id => document.getElementById(id);
+
+async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function doLogin() {
+    const u = $('loginUser').value.trim();
+    const p = $('loginPass').value;
+    if ((await sha256Hex(u + ':' + p)) === VALID_HASH) {
+        sessionStorage.setItem('fw_auth', '1');
+        sessionStorage.setItem('fw_key', u + ':' + p);
+        $('loginGate').style.display = 'none';
+        $('appContent').style.display = 'block';
+        initApp();
+    } else {
+        $('loginError').style.display = 'block';
+        $('loginPass').value = '';
+        $('loginPass').focus();
+    }
+}
+
+// ===== State =====
+let firmwareBuffer = null;
+let originalDeviceId = null;
+let loadedFileName = 'DaiVietIoT.bin';
+let binaryFwString = '';
+let binaryFwNum = 0;
+let catalogManifest = null;
+let currentCatalogId = '';
+let currentBinInspect = null;
+// Cache decrypted board-specific buffers so multi-device 1-click OTA reuses them instantaneously
+const boardBufferCache = new Map();
+
+let allScannedDevices = [];
+let filteredDevices = [];
+let currentTab = 'all';
+let activeUploadCount = 0;
+
+// Per-device OTA session state: { status: 'uploading'|'sent'|'done'|'error', prevFw, prevFw2, sentAt, msg, timers: [] }
+const otaJobs = new Map();
+
+function log(cls, text) {
+    const el = $('console');
+    const div = document.createElement('div');
+    div.className = 'line ' + (cls || 'info');
+    div.textContent = `[${new Date().toLocaleTimeString('vi-VN')}] ${text}`;
+    el.appendChild(div);
+    el.scrollTop = el.scrollHeight;
+}
+
+function escapeHtml(val) {
+    return String(val ?? '').replace(/[&<>'"]/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    })[c]);
+}
+
+// ===== Firmware Load & Binary Patch =====
+async function decryptFirmware(encData) {
+    const keyStr = sessionStorage.getItem('fw_key') || FW_AUTH_KEY;
+    const keyHash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(keyStr));
+    const aesKey = await crypto.subtle.importKey('raw', keyHash, { name: 'AES-CBC' }, false, ['decrypt']);
+    const iv = encData.slice(0, 16);
+    const ciphertext = encData.slice(16);
+    const decrypted = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, aesKey, ciphertext);
+    return new Uint8Array(decrypted);
+}
+
+function populateVersionDropdown() {
+    const sel = $('versionSelect');
+    if (!sel) return;
+    if (!catalogManifest || !Array.isArray(catalogManifest.versions) || !catalogManifest.versions.length) {
+        sel.innerHTML = `<option value="__default__">📦 Bản mặc định (firmware/DaiVietIoT.bin.enc)</option><option value="__custom__" disabled>📁 File riêng từ máy tính</option>`;
+        return;
+    }
+    const latestBoards = catalogManifest.versions.filter(v => v.category === 'latest_by_board');
+    const historyVers = catalogManifest.versions.filter(v => v.category !== 'latest_by_board');
+    let html = '';
+    if (latestBoards.length) {
+        html += `<optgroup label="🛡️ Bản Mới Nhất 43.175 — Chuẩn Chân Từng Loại Mạch Gateway (${latestBoards.length} dòng mạch)">`;
+        for (const v of latestBoards) {
+            html += `<option value="${v.id}">[${v.board}] ${v.version} (#${v.versionNum}) — ${v.note}</option>`;
+        }
+        html += `</optgroup>`;
+    }
+    if (historyVers.length) {
+        html += `<optgroup label="🕰️ Các Phiên Bản FW Cũ Trong Lịch Sử Git (Rollback Mạch V4NEW2 — ${historyVers.length} bản)">`;
+        for (const v of historyVers) {
+            const srvLbl = v.mqttServer === 'daiviet' ? ' · MQTT Đại Việt' : '';
+            html += `<option value="${v.id}">[${v.date}] ${v.version} (NUM ${v.versionNum}${srvLbl}) — ${v.note}</option>`;
+        }
+        html += `</optgroup>`;
+    }
+    html += `<optgroup label="📁 Tùy chọn khác"><option value="__default__">📦 File DaiVietIoT.bin.enc gốc trên repo</option><option value="__custom__" disabled>📁 File .bin riêng từ máy tính</option></optgroup>`;
+    sel.innerHTML = html;
+}
+
+async function fetchCatalogBinaryRecord(verId) {
+    if (boardBufferCache.has(verId)) return boardBufferCache.get(verId);
+    const entry = catalogManifest?.versions?.find(v => v.id === verId);
+    if (!entry) throw new Error(`Không tìm thấy gói FW "${verId}" trong manifest`);
+    const isFileProto = window.location.protocol === 'file:';
+    const urls = isFileProto
+        ? [`https://navis.iotdaiviet.com/firmware-tool/${entry.file}`]
+        : [entry.file, `https://navis.iotdaiviet.com/firmware-tool/${entry.file}`];
+    let lastErr = null;
+    for (const url of urls) {
+        try {
+            const resp = await fetch(url, { cache: 'no-cache' });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const encData = new Uint8Array(await resp.arrayBuffer());
+            const buf = await decryptFirmware(encData);
+            const inspect = window.NavisFwCatalog ? window.NavisFwCatalog.inspectBinaryBuffer(buf) : null;
+            const off = findStringInBinary(buf, PLACEHOLDER);
+            const origId = off >= 0 ? PLACEHOLDER : null;
+            const rec = { buffer: buf, inspect, origId, entry, fileName: `${entry.id}.bin` };
+            boardBufferCache.set(verId, rec);
+            return rec;
+        } catch (e) {
+            lastErr = e;
+        }
+    }
+    throw lastErr || new Error(`Không tải được ${entry.file}`);
+}
+
+window.onSelectCatalogVersion = async function(verId) {
+    if (!verId || verId === '__custom__') return;
+    currentCatalogId = verId;
+    if ($('versionSelect') && $('versionSelect').value !== verId) {
+        $('versionSelect').value = verId;
+    }
+    if (verId === '__default__' || !catalogManifest) {
+        await loadRawDefaultEnc();
+        return;
+    }
+    try {
+        $('fwBadge').textContent = 'Đang tải...';
+        $('fwBadge').className = 'badge badge-warn';
+        const rec = await fetchCatalogBinaryRecord(verId);
+        firmwareBuffer = rec.buffer;
+        loadedFileName = rec.fileName;
+        $('infoFile').textContent = loadedFileName;
+        if ($('versionNote')) {
+            $('versionNote').innerHTML = `📌 <strong>${escapeHtml(rec.entry.version)} (NUM ${rec.entry.versionNum})</strong> · Chân GPIO: <code>${escapeHtml(rec.entry.pins)}</code> — ${escapeHtml(rec.entry.note)}`;
+        }
+        $('dropLabel').innerHTML = `📁 Kéo thả hoặc bấm để chọn file <strong>.bin</strong> / <strong>.bin.enc</strong> mới từ máy tính (thay cho bản kho)`;
+        analyzeBinary();
+        log('success', `✅ Đã chọn ${rec.fileName} [${rec.entry.board}] (${(firmwareBuffer.length / 1024).toFixed(1)} KB)`);
+    } catch (e) {
+        log('error', `❌ Không tải được phiên bản ${verId}: ${e.message}`);
+        $('fwBadge').textContent = 'Lỗi tải';
+        $('fwBadge').className = 'badge badge-err';
+    }
+};
+
+async function loadRawDefaultEnc() {
+    const isFileProto = window.location.protocol === 'file:';
+    const urls = isFileProto
+        ? ['https://navis.iotdaiviet.com/firmware-tool/firmware/DaiVietIoT.bin.enc']
+        : ['firmware/DaiVietIoT.bin.enc', 'https://navis.iotdaiviet.com/firmware-tool/firmware/DaiVietIoT.bin.enc'];
+    let lastErr = null;
+    for (const url of urls) {
+        try {
+            log('info', `📥 Đang tải & giải mã ${url}...`);
+            const resp = await fetch(url, { cache: 'no-cache' });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const encData = new Uint8Array(await resp.arrayBuffer());
+            firmwareBuffer = await decryptFirmware(encData);
+            loadedFileName = 'DaiVietIoT.bin';
+            $('infoFile').textContent = loadedFileName;
+            if ($('versionNote')) $('versionNote').textContent = '';
+            analyzeBinary();
+            log('success', `✅ Đã sẵn sàng firmware: ${loadedFileName} (${(firmwareBuffer.length / 1024).toFixed(1)} KB)`);
+            return;
+        } catch (e) {
+            lastErr = e;
+        }
+    }
+    $('fwBadge').textContent = 'Chưa có .bin';
+    $('fwBadge').className = 'badge badge-err';
+    log('warn', `⚠️ Không tải được DaiVietIoT.bin.enc (${lastErr ? lastErr.message : 'unknown'}) — vui lòng bấm "Chọn file" để nạp .bin hoặc .bin.enc từ máy tính.`);
+}
+
+async function autoLoadDefaultFirmware() {
+    if (window.NavisFwCatalog && !catalogManifest) {
+        catalogManifest = await window.NavisFwCatalog.loadManifest();
+    }
+    populateVersionDropdown();
+    const defId = (catalogManifest && catalogManifest.defaultId) ? catalogManifest.defaultId : '__default__';
+    await window.onSelectCatalogVersion(defId);
+}
+
+function findStringInBinary(buffer, searchStr) {
+    const searchBytes = new TextEncoder().encode(searchStr);
+    for (let i = 0; i <= buffer.length - searchBytes.length; i++) {
+        let ok = true;
+        for (let j = 0; j < searchBytes.length; j++) {
+            if (buffer[i + j] !== searchBytes[j]) { ok = false; break; }
+        }
+        if (ok) return i;
+    }
+    return -1;
+}
+
+function findAllStringsInBinary(buffer, searchStr) {
+    const searchBytes = new TextEncoder().encode(searchStr);
+    const pos = [];
+    for (let i = 0; i <= buffer.length - searchBytes.length; i++) {
+        let ok = true;
+        for (let j = 0; j < searchBytes.length; j++) {
+            if (buffer[i + j] !== searchBytes[j]) { ok = false; break; }
+        }
+        if (ok) { pos.push(i); i += searchBytes.length - 1; }
+    }
+    return pos;
+}
+
+function extractCString(buffer, offset, maxLen = 32) {
+    let s = '';
+    for (let i = 0; i < maxLen && offset + i < buffer.length && buffer[offset + i] !== 0; i++) {
+        s += String.fromCharCode(buffer[offset + i]);
+    }
+    return s;
+}
+
+function analyzeBinary() {
+    if (!firmwareBuffer) return;
+    let foundId = null;
+    let off = findStringInBinary(firmwareBuffer, PLACEHOLDER);
+    if (off >= 0) {
+        foundId = PLACEHOLDER;
+    } else {
+        const patterns = ['A-TPN-', 'A-NAVIS-', 'A-TEMP-', 'A-DIXELL-', 'A-OMRON-', 'A-TEDCO-', 'B-TPN-', 'ESP-32', 'POMS-', 'RO-', 'PLACEHOLDER'];
+        for (const p of patterns) {
+            off = findStringInBinary(firmwareBuffer, p);
+            if (off >= 0) { foundId = extractCString(firmwareBuffer, off); break; }
+        }
+    }
+    originalDeviceId = foundId;
+
+    currentBinInspect = window.NavisFwCatalog
+        ? window.NavisFwCatalog.inspectBinaryBuffer(firmwareBuffer)
+        : null;
+
+    let version = (currentBinInspect && currentBinInspect.version) ? currentBinInspect.version : '';
+    let isProBin = !!(currentBinInspect && currentBinInspect.isPro);
+    if (!version) {
+        const vPos = findStringInBinary(firmwareBuffer, 'V4NEW');
+        if (vPos >= 0) {
+            let start = vPos;
+            while (start > 0 && firmwareBuffer[start - 1] >= 0x20 && firmwareBuffer[start - 1] < 0x7f) start--;
+            version = extractCString(firmwareBuffer, start, 24).trim();
+        }
+    }
+
+    let vNum = (currentBinInspect && currentBinInspect.versionNum) ? currentBinInspect.versionNum : 0;
+    if (!vNum) {
+        const numPos = findStringInBinary(firmwareBuffer, 'FWNUM:');
+        if (numPos >= 0) {
+            vNum = parseInt(extractCString(firmwareBuffer, numPos + 6, 10).replace(/[^0-9]/g, ''), 10) || 0;
+        }
+    }
+    if (!vNum && version) {
+        const dotPart = version.match(/^\d+\.(\d+)/);
+        if (dotPart) vNum = parseInt(dotPart[1], 10) || 0;
+    }
+
+    binaryFwString = version;
+    binaryFwNum = vNum;
+
+    $('infoSize').textContent = `${(firmwareBuffer.length / 1024).toFixed(1)} KB`;
+    $('infoVersion').textContent = version ? `${isProBin ? '⚡ ' : ''}${version}${vNum ? ` (#${vNum})` : ''}` : 'Không rõ';
+    const bDef = currentBinInspect?.boardDef;
+    if ($('infoBoard')) {
+        $('infoBoard').innerHTML = bDef
+            ? `<span class="board-pill ${bDef.badgeCls}">${escapeHtml(bDef.shortLabel)}</span>`
+            : '—';
+    }
+    if ($('infoPins')) {
+        $('infoPins').textContent = bDef?.pins || '—';
+    }
+    $('fwBadge').textContent = isProBin ? '⚡ FW PRO (Đa mạch)' : `📦 Mạch ${currentBinInspect?.board || 'Thường'}`;
+    $('fwBadge').className = isProBin ? 'badge badge-info' : 'badge badge-ok';
+    $('infoOrigId').textContent = foundId ? `${foundId} (${foundId.length}c)` : '⚠️ Không tìm thấy';
+    if (version) $('otaVersion').value = version;
+    if (vNum > 0) $('otaVersionNum').value = vNum;
+
+    applyClientFilter();
+}
+
+function patchDeviceIdInBuffer(buffer, oldId, newId) {
+    const positions = findAllStringsInBinary(buffer, oldId);
+    if (positions.length === 0) throw new Error(`Không tìm thấy chuỗi "${oldId}" trong binary`);
+    const enc = new TextEncoder();
+    const oldBytes = enc.encode(oldId);
+    const newBytes = enc.encode(newId);
+    if (newBytes.length > oldBytes.length) {
+        throw new Error(`Device ID "${newId}" (${newBytes.length} ký tự) dài hơn vùng chứa "${oldId}" (${oldBytes.length} ký tự)`);
+    }
+    for (const pos of positions) {
+        for (let i = 0; i < oldBytes.length; i++) {
+            buffer[pos + i] = i < newBytes.length ? newBytes[i] : 0;
+        }
+    }
+}
+
+async function recalcEsp32Checksum(buffer, oldId, newId) {
+    if (buffer[0] !== 0xE9) throw new Error('File không phải ESP32 app image hợp lệ (magic != 0xE9)');
+    const hashAppended = (buffer[23] & 0x01) === 1;
+    const checksumPos = hashAppended ? buffer.length - 33 : buffer.length - 1;
+
+    const enc = new TextEncoder();
+    const oldBytes = enc.encode(oldId);
+    const newBytes = enc.encode(newId);
+    let delta = 0;
+    for (let i = 0; i < oldBytes.length; i++) {
+        const ob = oldBytes[i];
+        const nb = i < newBytes.length ? newBytes[i] : 0;
+        if (ob !== nb) delta ^= ob ^ nb;
+    }
+    buffer[checksumPos] = (buffer[checksumPos] ^ delta) & 0xFF;
+
+    if (hashAppended) {
+        const shaStart = checksumPos + 1;
+        const hash = await crypto.subtle.digest('SHA-256', buffer.subarray(0, shaStart));
+        buffer.set(new Uint8Array(hash), shaStart);
+    }
+}
+
+function uint8ToBase64Fast(bytes) {
+    const CHUNK = 0x8000;
+    const parts = [];
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+        parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+    }
+    return btoa(parts.join(''));
+}
+
+// ===== Custom File Drop / Select =====
+const dropZone = $('dropZone');
+const binInput = $('binInput');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) loadCustomBinFile(e.dataTransfer.files[0]);
+});
+binInput.addEventListener('change', () => {
+    if (binInput.files.length) loadCustomBinFile(binInput.files[0]);
+});
+
+function loadCustomBinFile(file) {
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith('.bin') && !lower.endsWith('.enc')) {
+        log('error', '❌ Chỉ chấp nhận file .bin hoặc .bin.enc!');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+        try {
+            const rawBytes = new Uint8Array(reader.result);
+            if (lower.endsWith('.enc')) {
+                firmwareBuffer = await decryptFirmware(rawBytes);
+                loadedFileName = file.name.replace(/\.enc$/i, '');
+            } else {
+                firmwareBuffer = rawBytes;
+                loadedFileName = file.name;
+            }
+            currentCatalogId = '__custom__';
+            if ($('versionSelect')) $('versionSelect').value = '__custom__';
+            if ($('versionNote')) $('versionNote').textContent = '📁 Đang dùng file tùy chỉnh từ máy tính — Hệ thống vẫn kiểm tra khớp loại mạch trước khi gửi OTA.';
+            $('infoFile').textContent = loadedFileName;
+            $('dropLabel').innerHTML = `✅ Đang dùng file riêng: <strong style="color:var(--green);">${escapeHtml(file.name)}</strong>`;
+            $('fwBadge').textContent = 'File riêng';
+            $('fwBadge').className = 'badge badge-ok';
+            analyzeBinary();
+            log('success', `📦 Đã nạp file: ${file.name} (${(firmwareBuffer.length / 1024).toFixed(1)} KB)`);
+        } catch (e) {
+            log('error', `❌ Giải mã/đọc file thất bại: ${e.message}`);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+// ===== Scan & Filter =====
+async function scanDevices() {
+    const q = $('filterQuery').value.trim();
+    const btn = $('scanBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Đang dò...';
+    log('info', `🔍 Đang dò thiết bị với từ khóa "${q || '(Tất cả)'}"...`);
+
+    try {
+        const resp = await fetch(`${API_BASE}/api/ota-scan-devices?q=${encodeURIComponent(q)}`, {
+            headers: { 'X-FW-Key': FW_AUTH_KEY }
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`);
+
+        allScannedDevices = (data.devices || []).map(enrichDeviceBoard);
+        const boardCounts = {};
+        for (const d of allScannedDevices) {
+            const c = d._boardInfo?.code || 'UNKNOWN';
+            boardCounts[c] = (boardCounts[c] || 0) + 1;
+        }
+        const boardSumStr = Object.entries(boardCounts).map(([k, v]) => `${k}:${v}`).join(' · ');
+        $('scanMetaBadge').style.display = 'inline-block';
+        $('scanMetaBadge').textContent = `Quét ${data.count}/${data.totalRegistry} máy (${(data.tookMs / 1000).toFixed(1)}s)`;
+        log('success', `✅ Dò xong ${data.count} thiết bị khớp "${q || 'ALL'}" (${(data.tookMs / 1000).toFixed(1)}s) | Phân loại mạch: ${boardSumStr || '—'}`);
+        applyClientFilter();
+
+        // Background-resolve physical PCB for any 50.xxx PRO devices via MQTT-Pro public API
+        const proDevs = allScannedDevices.filter(d => d._boardInfo?.code === 'PRO_MULTI');
+        if (proDevs.length && window.NavisFwCatalog) {
+            Promise.all(proDevs.slice(0, 25).map(async d => {
+                const hw = await window.NavisFwCatalog.resolveProHardwareBoard(d.deviceId);
+                if (hw) {
+                    d._hwProfile = hw;
+                    enrichDeviceBoard(d);
+                }
+            })).then(() => applyClientFilter());
+        }
+    } catch (e) {
+        log('error', `❌ Lỗi dò thiết bị: ${e.message}`);
+        $('deviceTableBody').innerHTML = `<tr><td colspan="5" style="text-align:center;padding:36px;color:var(--red);">❌ Lỗi dò thiết bị: ${escapeHtml(e.message)}</td></tr>`;
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '🔍 Dò Thiết Bị';
+    }
+}
+
+// Parse FW version string (e.g. "43.57 V4NEW2", "43.173", "20") into semantic tuple { major, minor }
+// Ensures 43.57 (minor=57) < 43.173 (minor=173), avoiding float bug where 43.57 > 43.173!
+function parseFwTuple(rawStr) {
+    if (rawStr === null || rawStr === undefined) return null;
+    const s = String(rawStr).trim();
+    if (!s) return null;
+    const m = s.match(/(\d+)(?:\.(\d+))?/);
+    if (!m) return null;
+    return {
+        major: parseInt(m[1], 10),
+        minor: m[2] !== undefined ? parseInt(m[2], 10) : null
+    };
+}
+
+function getDeviceFwTuple(dev) {
+    if (dev.fw) {
+        const t = parseFwTuple(dev.fw);
+        if (t) {
+            if (t.minor === null && dev.fw2 !== null && dev.fw2 !== undefined) t.minor = Number(dev.fw2);
+            return t;
+        }
+    }
+    if (dev.fwNum !== null && dev.fwNum !== undefined) return parseFwTuple(String(dev.fwNum));
+    return null;
+}
+
+function compareDeviceWithTargetTuple(devTuple, targetTuple) {
+    if (devTuple.major !== targetTuple.major) {
+        return devTuple.major < targetTuple.major ? -1 : 1;
+    }
+    // If user typed only major (e.g. "20"), treat "20.20" (>0 minor) as > 20 for gt, and = 20 for major eq
+    if (targetTuple.minor === null) {
+        const dm = devTuple.minor ?? 0;
+        return dm === 0 ? 0 : 1;
+    }
+    const dm = devTuple.minor ?? 0;
+    if (dm === targetTuple.minor) return 0;
+    return dm < targetTuple.minor ? -1 : 1;
+}
+
+function matchesFwCondition(dev, op, rawValStr) {
+    if (op === 'all') return true;
+    const devTuple = getDeviceFwTuple(dev);
+    if (op === 'unknown') return !devTuple;
+    const trimmed = String(rawValStr ?? '').trim();
+    if (!trimmed) return true; // empty bound = ignore this bound
+    const targetTuple = parseFwTuple(trimmed);
+    if (!devTuple || !targetTuple) return false;
+
+    if (op === 'eq' && targetTuple.minor === null) {
+        return devTuple.major === targetTuple.major;
+    }
+    const cmp = compareDeviceWithTargetTuple(devTuple, targetTuple);
+    if (op === 'gt') return cmp > 0;
+    if (op === 'gte') return cmp >= 0;
+    if (op === 'lt') return cmp < 0;
+    if (op === 'lte') return cmp <= 0;
+    if (op === 'eq') return cmp === 0;
+    return true;
+}
+
+function extractNumericPrefixFromBinFw() {
+    const v = $('otaVersion').value.trim() || binaryFwString || '';
+    const m = v.match(/(\d+(?:\.\d+)?)/);
+    return m ? m[1] : '';
+}
+
+function presetNeedUpdate() {
+    const binVer = extractNumericPrefixFromBinFw();
+    $('fwOpSelect').value = 'gt';
+    $('fwValInput').value = '20';
+    $('fwOp2Select').value = 'lt';
+    if (binVer) $('fwVal2Input').value = binVer;
+    else $('fwVal2Input').focus();
+    applyClientFilter();
+}
+
+function presetAlreadyUpdated() {
+    const binVer = extractNumericPrefixFromBinFw();
+    $('fwOpSelect').value = 'gte';
+    if (binVer) $('fwValInput').value = binVer;
+    $('fwOp2Select').value = 'all';
+    $('fwVal2Input').value = '';
+    applyClientFilter();
+}
+
+function enrichDeviceBoard(dev) {
+    if (!dev) return dev;
+    dev._boardInfo = window.NavisFwCatalog
+        ? window.NavisFwCatalog.detectGatewayBoard({
+            deviceId: dev.deviceId,
+            fw: dev.fw,
+            raw: dev.raw,
+            hwProfile: dev._hwProfile || '',
+        })
+        : { code: 'UNKNOWN', shortLabel: '?', badgeCls: 'board-unknown', pins: '', blocked: false };
+    return dev;
+}
+
+function isLatest175CatalogSelection() {
+    if (currentCatalogId === '__custom__') return false;
+    if (currentCatalogId === '__default__' && binaryFwNum === 175) return true;
+    const entry = catalogManifest?.versions?.find(v => v.id === currentCatalogId);
+    return !!(entry && entry.category === 'latest_by_board');
+}
+
+function getAutoMatchedCatalogEntryForDevice(dev) {
+    const bInfo = dev?._boardInfo || enrichDeviceBoard(dev)?._boardInfo;
+    if (!bInfo || bInfo.blocked || !catalogManifest || !window.NavisFwCatalog) return null;
+    if (!$('autoBoardMatchOtaCb')?.checked || !isLatest175CatalogSelection()) return null;
+    const compat = window.NavisFwCatalog.checkCompatibility(bInfo, currentBinInspect, catalogManifest);
+    if (compat.status === 'mismatch' && compat.canAutoSwitch && compat.recommendedFwId) {
+        return catalogManifest.versions.find(v => v.id === compat.recommendedFwId) || null;
+    }
+    return null;
+}
+
+function isDeviceAlreadyTargetFw(dev) {
+    if (!dev || !dev.fw) return false;
+    const autoEntry = getAutoMatchedCatalogEntryForDevice(dev);
+    const targetVer = autoEntry ? autoEntry.version : $('otaVersion').value.trim();
+    if (!targetVer) return false;
+    const normDev = dev.fw.replace(/\s+/g, '').toLowerCase();
+    const normTgt = targetVer.replace(/\s+/g, '').toLowerCase();
+    if (normDev === normTgt) return true;
+    if (normTgt.endsWith('v4new2') && normDev === normTgt.slice(0, -1)) return true;
+    return false;
+}
+
+function setTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    applyClientFilter();
+}
+
+function applyClientFilter() {
+    const op1 = $('fwOpSelect').value;
+    const fwVal1 = $('fwValInput').value;
+    const op2 = $('fwOp2Select').value;
+    const fwVal2 = $('fwVal2Input').value;
+    const boardFilter = $('boardFilterSelect') ? $('boardFilterSelect').value : 'all';
+    const sub = $('quickSubFilter').value.trim().toLowerCase();
+    const hideSame = $('hideAlreadyTargetCb').checked;
+    const sortMode = $('sortSelect').value;
+
+    const baseMatched = allScannedDevices.filter(d => {
+        const bInfo = d._boardInfo || enrichDeviceBoard(d)._boardInfo;
+        if (boardFilter !== 'all') {
+            if (boardFilter === 'BLOCKED') {
+                if (!bInfo.blocked) return false;
+            } else if (boardFilter === 'RUNNING_PRO') {
+                if (!bInfo.isRunningPro) return false;
+            } else if (bInfo.code !== boardFilter) {
+                return false;
+            }
+        }
+        if (!matchesFwCondition(d, op1, fwVal1)) return false;
+        if (!matchesFwCondition(d, op2, fwVal2)) return false;
+        if (hideSame && isDeviceAlreadyTargetFw(d)) return false;
+        if (sub) {
+            const hay = `${d.deviceId} ${d.stationName || ''} ${d.fw || ''} ${bInfo.code} ${bInfo.shortLabel || ''} ${d.raw || ''}`.toLowerCase();
+            if (!hay.includes(sub)) return false;
+        }
+        return true;
+    });
+
+    // Update tab counters before tab slice
+    let cOn = 0, cOff = 0, cJson = 0, cSent = 0, cDone = 0;
+    for (const d of baseMatched) {
+        if (d.online) cOn++; else cOff++;
+        const job = otaJobs.get(d.deviceId);
+        if (job && job.status === 'json_saved') cJson++;
+        if (job && (job.status === 'uploading' || job.status === 'sent')) cSent++;
+        if ((job && job.status === 'done') || isDeviceAlreadyTargetFw(d)) cDone++;
+    }
+    $('cntAll').textContent = baseMatched.length;
+    $('cntOnline').textContent = cOn;
+    $('cntOffline').textContent = cOff;
+    $('cntJson').textContent = cJson;
+    $('cntSent').textContent = cSent;
+    $('cntDone').textContent = cDone;
+    $('refreshSentBtn').style.display = (cSent + cJson > 0) ? 'inline-flex' : 'none';
+
+    filteredDevices = baseMatched.filter(d => {
+        const job = otaJobs.get(d.deviceId);
+        if (currentTab === 'online') return d.online;
+        if (currentTab === 'offline') return !d.online;
+        if (currentTab === 'json') return job && job.status === 'json_saved';
+        if (currentTab === 'pending') return job && (job.status === 'uploading' || job.status === 'sent');
+        if (currentTab === 'done') return (job && job.status === 'done') || isDeviceAlreadyTargetFw(d);
+        return true;
+    });
+
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+    filteredDevices.sort((a, b) => {
+        if (sortMode === 'online-first') {
+            if (a.online !== b.online) return a.online ? -1 : 1;
+            return collator.compare(a.deviceId, b.deviceId);
+        }
+        if (sortMode === 'id-asc') return collator.compare(a.deviceId, b.deviceId);
+        if (sortMode === 'fw-asc' || sortMode === 'fw-desc') {
+            const ta = getDeviceFwTuple(a);
+            const tb = getDeviceFwTuple(b);
+            if (!ta && !tb) return collator.compare(a.deviceId, b.deviceId);
+            if (!ta) return 1;
+            if (!tb) return -1;
+            const c = ta.major !== tb.major ? (ta.major - tb.major) : ((ta.minor ?? 0) - (tb.minor ?? 0));
+            return sortMode === 'fw-asc' ? c : -c;
+        }
+        if (sortMode === 'seen-desc') {
+            const ta = a.lastSeen ? new Date(a.lastSeen).getTime() : 0;
+            const tb = b.lastSeen ? new Date(b.lastSeen).getTime() : 0;
+            return tb - ta;
+        }
+        return 0;
+    });
+
+    renderTable();
+}
+
+function formatAgo(iso) {
+    if (!iso) return 'Chưa rõ';
+    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    if (diffSec < 60) return `${diffSec}s trước`;
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
+    return `${Math.floor(diffSec / 86400)} ngày trước`;
+}
+
+function formatRouteLabel(rt) {
+    if (!rt) return '';
+    if (rt.startsWith('P')) return '📶 4G';
+    if (rt.startsWith('W')) return '🛜 WiFi';
+    if (rt.startsWith('E')) return '🔌 LAN';
+    return rt;
+}
+
+function renderTable() {
+    const tbody = $('deviceTableBody');
+    if (filteredDevices.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:36px;color:var(--text2);">Không có thiết bị nào khớp điều kiện lọc hiện tại.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filteredDevices.map((d, idx) => {
+        const job = otaJobs.get(d.deviceId);
+        const alreadyMatch = isDeviceAlreadyTargetFw(d);
+        let rowCls = '';
+        if ((job && job.status === 'done') || alreadyMatch) rowCls = 'row-done';
+        else if (job && (job.status === 'sent' || job.status === 'json_saved' || job.status === 'uploading')) rowCls = 'row-sent';
+        else if (job && job.status === 'error') rowCls = 'row-err';
+
+        const connHtml = d.online
+            ? `<span class="status-dot dot-on">● Online</span>`
+            : `<span class="status-dot dot-off">● Offline</span>`;
+        const routeBadge = d.route ? ` · ${escapeHtml(formatRouteLabel(d.route))}` : '';
+        const seenHtml = `<div class="sub-meta">${escapeHtml(formatAgo(d.lastSeen))}${routeBadge}</div>`;
+
+        const bInfo = d._boardInfo || enrichDeviceBoard(d)._boardInfo;
+        const compat = window.NavisFwCatalog
+            ? window.NavisFwCatalog.checkCompatibility(bInfo, currentBinInspect, catalogManifest)
+            : { status: 'ok' };
+        const autoEntry = getAutoMatchedCatalogEntryForDevice(d);
+        const boardBadgeHtml = `<span class="board-pill ${bInfo.badgeCls || 'board-unknown'}" title="${escapeHtml((bInfo.title || '') + ' — ' + (bInfo.pins || ''))}">${escapeHtml(bInfo.shortLabel || bInfo.code)}</span>`;
+        let pinGuardPill = '';
+        if (compat.status === 'mismatch') {
+            if (autoEntry) {
+                pinGuardPill = `<span class="diag-pill" style="color:#4ade80;border-color:rgba(34,197,94,.4);" title="Khi bấm OTA sẽ tự nạp gói ${escapeHtml(autoEntry.id)} khớp chân mạch ${escapeHtml(bInfo.code)}">🛡️ Tự khớp ${escapeHtml(autoEntry.version)}</span>`;
+            } else {
+                pinGuardPill = `<span class="diag-pill" style="color:#f87171;border-color:rgba(239,68,68,.45);" title="${escapeHtml(compat.message)}">⚠️ Khác chân .bin (${escapeHtml(bInfo.code)}≠${escapeHtml(currentBinInspect?.board || '?')})</span>`;
+            }
+        }
+
+        const fwCls = alreadyMatch ? 'fw-tag match' : ((d.fwMajor !== null && d.fwMajor <= 20) ? 'fw-tag old' : 'fw-tag');
+        const pills = [];
+        if (pinGuardPill) pills.push(pinGuardPill);
+        if (d.fw2 !== null && d.fw2 !== undefined) pills.push(`<span class="diag-pill">Fw2:${d.fw2}</span>`);
+        if (d.heapKB !== null && d.heapKB !== undefined) pills.push(`<span class="diag-pill">Heap:${d.heapKB}K</span>`);
+        if (d.uptime) pills.push(`<span class="diag-pill">Up:${escapeHtml(d.uptime)}</span>`);
+        if (d.mb) pills.push(`<span class="diag-pill">Mb:${escapeHtml(d.mb)}</span>`);
+        if (d.resetReason) pills.push(`<span class="diag-pill">Rs:${escapeHtml(d.resetReason)}</span>`);
+        if (d.mqttSrv === 'daiviet') pills.push(`<span class="diag-pill" style="color:var(--cyan);">MQTT:DV</span>`);
+
+        let actionHtml = '';
+        if (bInfo.blocked) {
+            actionHtml = `<span class="ota-state-pill badge-err" title="${escapeHtml(compat.message || bInfo.title)}">🚫 Cấm nạp (${escapeHtml(bInfo.code)})</span>`;
+        } else if (job && job.status === 'uploading') {
+            actionHtml = `<span class="ota-state-pill badge-warn">⏳ ${escapeHtml(job.msg || 'Đang xử lý...')}</span>`;
+        } else if (job && job.status === 'json_saved') {
+            const jsonLink = job.jsonUrl ? `<a href="${escapeHtml(job.jsonUrl)}" target="_blank" style="color:var(--orange);text-decoration:none;font-size:11px;" title="Mở file JSON trên Storage">📋 JSON</a>` : '';
+            actionHtml = `
+                <span class="ota-state-pill" style="background:rgba(245,158,11,.16);color:var(--orange);">☁️ ${escapeHtml(job.msg || 'Đã lưu JSON chờ lên')}</span>
+                ${jsonLink}
+                <button class="btn btn-ghost btn-sm" title="Kiểm tra ngay" onclick="checkSingleDevice('${escapeHtml(d.deviceId)}')">🔄</button>
+                <button class="btn btn-accent btn-sm" title="Bắn thêm lệnh MQTT OTA ngay" onclick="triggerQuickOta('${escapeHtml(d.deviceId)}', 'send')">📡 Send OTA</button>
+            `;
+        } else if (job && job.status === 'sent') {
+            actionHtml = `
+                <span class="ota-state-pill badge-info">📡 ${escapeHtml(job.msg || 'Đã bắn OTA')}</span>
+                <button class="btn btn-ghost btn-sm" title="Kiểm tra ngay" onclick="checkSingleDevice('${escapeHtml(d.deviceId)}')">🔄</button>
+                <button class="btn btn-ghost btn-sm" title="Upload lại .bin + JSON" onclick="triggerQuickOta('${escapeHtml(d.deviceId)}', 'json')">☁️ +JSON</button>
+                <button class="btn btn-ghost btn-sm" title="Bắn lại OTA" onclick="triggerQuickOta('${escapeHtml(d.deviceId)}', 'send')">Gửi lại</button>
+            `;
+        } else if ((job && job.status === 'done') || alreadyMatch) {
+            actionHtml = `
+                <span class="ota-state-pill badge-ok">✅ ${job && job.status === 'done' ? 'Đã lên FW mới' : 'Đúng bản FW'}</span>
+                <button class="btn btn-ghost btn-sm" title="Kiểm tra lại" onclick="checkSingleDevice('${escapeHtml(d.deviceId)}')">🔄</button>
+                <button class="btn btn-ghost btn-sm" title="Upload .bin + JSON" onclick="triggerQuickOta('${escapeHtml(d.deviceId)}', 'json')">☁️ +JSON</button>
+                <button class="btn btn-ghost btn-sm" onclick="triggerQuickOta('${escapeHtml(d.deviceId)}', 'send')">📡 Nạp lại</button>
+            `;
+        } else {
+            const errHint = (job && job.status === 'error')
+                ? `<span class="ota-state-pill badge-err" title="${escapeHtml(job.msg)}">❌ Lỗi</span>`
+                : '';
+            actionHtml = `
+                ${errHint}
+                <button class="btn btn-ghost btn-sm" title="Kiểm tra trạng thái mới nhất" onclick="checkSingleDevice('${escapeHtml(d.deviceId)}')">🔄</button>
+                <button class="btn btn-orange btn-sm" title="Upload .bin đã patch + tạo file .json để máy Offline khi lên điện tự nhận OTA" onclick="triggerQuickOta('${escapeHtml(d.deviceId)}', 'json')">☁️ Upload + JSON</button>
+                <button class="btn btn-green btn-sm" title="Upload .bin đã patch + bắn lệnh MQTT OTA ngay lập tức" onclick="triggerQuickOta('${escapeHtml(d.deviceId)}', 'send')">📡 Send OTA</button>
+            `;
+        }
+
+        return `<tr class="${rowCls}" id="row-${escapeHtml(d.deviceId)}">
+            <td style="color:var(--text2);font-family:monospace;">${idx + 1}</td>
+            <td>
+                <div class="dev-id">${escapeHtml(d.deviceId)}</div>
+                ${d.stationName ? `<div class="dev-name" title="${escapeHtml(d.stationName)}">${escapeHtml(d.stationName)}</div>` : ''}
+            </td>
+            <td>${connHtml}${seenHtml}</td>
+            <td>
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                    <span class="${fwCls}">${escapeHtml(d.fw || 'Chưa có dữ liệu FW')}</span>
+                    ${boardBadgeHtml}
+                </div>
+                <div class="diag-pills">${pills.join('')}</div>
+                ${d.raw ? `<div class="raw-line" title="${escapeHtml(d.raw)}">${escapeHtml(d.raw)}</div>` : ''}
+            </td>
+            <td><div class="action-cell">${actionHtml}</div></td>
+        </tr>`;
+    }).join('');
+}
+
+function updateActiveUploadsUI() {
+    $('activeUploadsLabel').textContent = activeUploadCount > 0
+        ? `⚡ Đang xử lý song song ${activeUploadCount} máy...`
+        : '';
+}
+
+// ===== 1-Click Sequential / Parallel Quick OTA =====
+// actionType: 'json' (Upload .bin + esp_firmware/<id>.json cho máy Offline tự kéo khi lên lại)
+//             'send' (Upload .bin + bắn MQTT ota_url_update ngay lập tức, kèm JSON nếu tick chọn)
+async function triggerQuickOta(deviceId, actionType = 'send') {
+    if (!firmwareBuffer) {
+        alert('Chưa có file Firmware (.bin)! Vui lòng chọn file .bin hoặc đợi file mặc định tải xong.');
+        return;
+    }
+    if (!originalDeviceId) {
+        alert('Không tìm thấy PLACEHOLDER_DEVICE_0000 trong file .bin để patch Device ID! Không thể gửi để tránh mất mã trạm.');
+        return;
+    }
+
+    const dev = allScannedDevices.find(x => x.deviceId === deviceId);
+    if (dev && dev._boardInfo?.code === 'PRO_MULTI' && window.NavisFwCatalog) {
+        const resolvedHw = await window.NavisFwCatalog.resolveProHardwareBoard(deviceId);
+        if (resolvedHw) {
+            dev._hwProfile = resolvedHw;
+            enrichDeviceBoard(dev);
+        }
+    }
+    const devBoard = dev ? (dev._boardInfo || enrichDeviceBoard(dev)._boardInfo) : null;
+
+    // 0. Hard-block incompatible non-RS485 products (NM04 ESP32-S3, IRO STM32, VICC)
+    if (devBoard && devBoard.blocked) {
+        const msg = devBoard.riskIfV4New2 || `Thiết bị ${deviceId} thuộc dòng ${devBoard.title} — Tuyệt đối không nạp FW này!`;
+        log('error', `🚫 [${deviceId}] ĐÃ CHẶN OTA BẢO VỆ MẠCH: ${msg}`);
+        alert(`🚫 CẤM NẠP ĐỂ BẢO VỆ MẠCH!\n\n${msg}`);
+        return;
+    }
+
+    const isJsonOnly = (actionType === 'json');
+    const alsoSaveJson = isJsonOnly || $('sendAlsoSaveJsonCb').checked;
+    let useBuffer = firmwareBuffer;
+    let useOrigId = originalDeviceId;
+    let useFileName = loadedFileName;
+    let useVersion = $('otaVersion').value.trim();
+    let useVNum = parseInt($('otaVersionNum').value.trim(), 10) || 0;
+    let autoSwitchedNote = '';
+
+    // 1. Hardware Board Pin-Compatibility Verification & Auto-Match!
+    if (devBoard && window.NavisFwCatalog) {
+        const compat = window.NavisFwCatalog.checkCompatibility(devBoard, currentBinInspect, catalogManifest);
+        if (compat.status === 'mismatch') {
+            const canAuto = $('autoBoardMatchOtaCb')?.checked && isLatest175CatalogSelection() && compat.canAutoSwitch && compat.recommendedFwId;
+            if (canAuto) {
+                try {
+                    const matchedRec = await fetchCatalogBinaryRecord(compat.recommendedFwId);
+                    useBuffer = matchedRec.buffer;
+                    useOrigId = matchedRec.origId || PLACEHOLDER;
+                    useFileName = matchedRec.fileName;
+                    useVersion = matchedRec.entry.version;
+                    useVNum = matchedRec.entry.versionNum;
+                    autoSwitchedNote = ` [🛡️ Tự khớp mạch ${devBoard.code}]`;
+                    log('warn', `🛡️ [${deviceId}] Phát hiện mạch ${devBoard.code} (${devBoard.pins}) → Tự chọn gói chuẩn chân ${useVersion} (${useFileName})!`);
+                } catch (err) {
+                    alert(`❌ Phát hiện trạm ${deviceId} là mạch [${devBoard.code}] nhưng tải gói FW khớp chân (${compat.recommendedFwId}) thất bại: ${err.message}\n\nĐã dừng gửi để tránh sai chân mất kết nối!`);
+                    return;
+                }
+            } else if (compat.canAutoSwitch && compat.recommendedFwId) {
+                const wantMatch = confirm(
+                    `🛑 PHÁT HIỆN LỆCH LOẠI MẠCH GATEWAY — NGUY CƠ MẤT KẾT NỐI!\n\n` +
+                    `• Trạm "${deviceId}" là: ${devBoard.title}\n  (${devBoard.pins})\n` +
+                    `• Bản đang chọn lại là mạch: ${currentBinInspect?.board || '?'} (${useVersion})\n\n` +
+                    `⚡ Nhấn OK để TỰ ĐỘNG DÙNG bản 43.175 chuẩn chân cho mạch [${devBoard.code}]!\n` +
+                    `(Nhấn Cancel để hủy gửi OTA an toàn)`
+                );
+                if (!wantMatch) {
+                    log('warn', `⏹ [${deviceId}] Đã hủy gửi OTA để tránh sai chân mạch (${devBoard.code} ≠ ${currentBinInspect?.board || '?'}).`);
+                    return;
+                }
+                const matchedRec = await fetchCatalogBinaryRecord(compat.recommendedFwId);
+                useBuffer = matchedRec.buffer;
+                useOrigId = matchedRec.origId || PLACEHOLDER;
+                useFileName = matchedRec.fileName;
+                useVersion = matchedRec.entry.version;
+                useVNum = matchedRec.entry.versionNum;
+                autoSwitchedNote = ` [🛡️ Khớp mạch ${devBoard.code}]`;
+            } else {
+                const forceDanger = confirm(
+                    `⚠️ CẢNH BÁO NGUY HIỂM — SAI LOẠI MẠCH GATEWAY!\n\n${compat.message}\n\n` +
+                    `Nếu nạp sai chân GPIO/RMII LAN, trạm từ xa sẽ MẤT KẾT NỐI KHÔNG LÊN LẠI ĐƯỢC!\n` +
+                    `Bạn có chắc chắn muốn ép gửi không? (Khuyên chọn Cancel)`
+                );
+                if (!forceDanger) return;
+            }
+        } else if (compat.status === 'unknown_device') {
+            const okUnknown = confirm(
+                `❓ Thiết bị "${deviceId}" chưa có lịch sử chuỗi Fw xác định loại mạch trên Cloud (${devBoard.title}).\n\n` +
+                `Bản FW sắp gửi được biên dịch cho mạch [${currentBinInspect?.board || '?'}]:\n` +
+                `${currentBinInspect?.boardDef?.pins || ''}\n\n` +
+                `Bạn đã kiểm tra đúng loại bo mạch vật lý của trạm này chưa?`
+            );
+            if (!okUnknown) return;
+        }
+    }
+
+    if (devBoard?.isRunningPro && isJsonOnly && useVNum < 200) {
+        if (!confirm(`💡 Thiết bị ${deviceId} đang chạy FW PRO (${dev?.fw}). FW cũ có NUM=${useVNum} nhỏ hơn NUM của FW PRO nên chỉ lưu JSON máy sẽ không tự hạ cấp.\n\nBạn nên dùng nút "📡 Send OTA" trực tiếp. Vẫn tiếp tục lưu JSON?`)) {
+            return;
+        }
+    }
+
+    if (alsoSaveJson && useVNum <= 0) {
+        alert('Vui lòng nhập "FW NUM trong .json" (> 0, lớn hơn Fw2 hiện tại của thiết bị) để thiết bị tự nhận OTA khi khởi động lại!');
+        $('otaVersionNum').focus();
+        return;
+    }
+    if (isJsonOnly && dev?.fw2 && useVNum <= dev.fw2) {
+        if (!confirm(`⚠️ Chú ý: Thiết bị ${deviceId} đang có Fw2=${dev.fw2}, nhưng FW NUM bạn nhập là ${useVNum} (không lớn hơn ${dev.fw2}). Khi khởi động máy sẽ bỏ qua không kéo OTA!\n\nBạn vẫn muốn tiếp tục?`)) {
+            return;
+        }
+    }
+
+    if ($('confirmEachCb').checked) {
+        const actLabel = isJsonOnly ? 'Upload .bin + Tạo JSON chờ lên nguồn' : 'Bắn lệnh Send OTA ngay';
+        if (!confirm(`${actLabel} (${useVersion || useFileName}, NUM=${useVNum}${autoSwitchedNote}) tới thiết bị ${deviceId}?`)) return;
+    }
+
+    // Clear any previous auto-check timers for this device
+    const prevJob = otaJobs.get(deviceId);
+    if (prevJob?.timers) prevJob.timers.forEach(t => clearTimeout(t));
+
+    const job = {
+        status: 'uploading',
+        prevFw: dev?.fw || null,
+        prevFw2: dev?.fw2 ?? null,
+        sentAt: Date.now(),
+        jsonUrl: '',
+        msg: 'Patching .bin...' + autoSwitchedNote,
+        timers: []
+    };
+    otaJobs.set(deviceId, job);
+    activeUploadCount++;
+    updateActiveUploadsUI();
+    applyClientFilter();
+
+    try {
+        // 2. Clone & patch Device ID + recalc ESP32 XOR checksum + SHA256
+        const patched = new Uint8Array(useBuffer);
+        if (useOrigId !== deviceId) {
+            patchDeviceIdInBuffer(patched, useOrigId, deviceId);
+            await recalcEsp32Checksum(patched, useOrigId, deviceId);
+        }
+
+        job.msg = (isJsonOnly ? 'Đang up .bin + JSON...' : 'Đang bắn OTA...') + autoSwitchedNote;
+        renderTable();
+
+        const fileBase64 = uint8ToBase64Fast(patched);
+        const endpoint = isJsonOnly ? '/api/ota-upload-web' : '/api/ota-send-web';
+
+        const payload = {
+            deviceId,
+            fileBase64,
+            fileName: useFileName,
+            version: useVersion,
+            versionNum: useVNum,
+            withJson: alsoSaveJson
+        };
+
+        const resp = await fetch(API_BASE + endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-FW-Key': FW_AUTH_KEY },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`);
+
+        job.jsonUrl = data.json_url || '';
+        if (isJsonOnly) {
+            job.status = 'json_saved';
+            job.msg = `Đã lưu JSON (#${useVNum})${autoSwitchedNote}`;
+            log('success', `☁️ [${deviceId}] Đã upload ${useFileName} (${useVersion}) + tạo ${deviceId}.json (version=${useVNum})!`);
+        } else {
+            job.status = 'sent';
+            job.msg = (alsoSaveJson ? `Đã bắn OTA + JSON (#${useVNum})` : 'Đã bắn OTA · chờ lên') + autoSwitchedNote;
+            log('success', `📡 [${deviceId}] Đã gửi OTA ${useVersion}${alsoSaveJson ? ` + lưu ${deviceId}.json` : ''} (${data.filename}) — tự kiểm tra lại sau 45s & 80s`);
+
+            // Auto-poll after 45s, 80s, 120s to catch reboot & verify new FW!
+            [45000, 80000, 120000].forEach(delayMs => {
+                const tid = setTimeout(() => checkSingleDevice(deviceId, true), delayMs);
+                job.timers.push(tid);
+            });
+        }
+    } catch (e) {
+        job.status = 'error';
+        job.msg = e.message;
+        log('error', `❌ [${deviceId}] OTA lỗi: ${e.message}`);
+    } finally {
+        activeUploadCount = Math.max(0, activeUploadCount - 1);
+        updateActiveUploadsUI();
+        applyClientFilter();
+    }
+}
+
+async function checkSingleDevice(deviceId, silent = false) {
+    if (!silent) log('info', `🔄 [${deviceId}] Đang kiểm tra trạng thái trực tiếp...`);
+    try {
+        const resp = await fetch(`${API_BASE}/api/ota-device-live?deviceId=${encodeURIComponent(deviceId)}`, {
+            headers: { 'X-FW-Key': FW_AUTH_KEY }
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) throw new Error(data.error || `HTTP ${resp.status}`);
+
+        const prevEntry = allScannedDevices.find(x => x.deviceId === deviceId);
+        const updated = enrichDeviceBoard({ ...data.device, _hwProfile: prevEntry?._hwProfile || '' });
+        const idx = allScannedDevices.findIndex(x => x.deviceId === deviceId);
+        if (idx >= 0) allScannedDevices[idx] = updated;
+
+        const job = otaJobs.get(deviceId);
+        if (job && (job.status === 'sent' || job.status === 'json_saved')) {
+            const fwChanged = updated.fw && job.prevFw && updated.fw !== job.prevFw;
+            const fw2Changed = updated.fw2 !== null && job.prevFw2 !== null && updated.fw2 !== job.prevFw2;
+            const matchesTarget = isDeviceAlreadyTargetFw(updated);
+            if (fwChanged || fw2Changed || matchesTarget) {
+                job.status = 'done';
+                job.msg = `Đã lên ${updated.fw}`;
+                if (job.timers) job.timers.forEach(t => clearTimeout(t));
+                log('success', `🎉 [${deviceId}] CẬP NHẬT HOÀN TẤT! FW hiện tại: ${updated.fw}`);
+            } else if (!silent) {
+                log('info', `ℹ️ [${deviceId}] Online=${updated.online ? 'Có' : 'Không'} | FW vẫn đang là: ${updated.fw || '?'}`);
+            }
+        } else if (!silent) {
+            log('info', `ℹ️ [${deviceId}] Online=${updated.online ? 'Có' : 'Không'} | FW: ${updated.fw || '?'} | Raw: ${updated.raw || '—'}`);
+        }
+        applyClientFilter();
+    } catch (e) {
+        if (!silent) log('error', `❌ [${deviceId}] Không kiểm tra được: ${e.message}`);
+    }
+}
+
+async function refreshSentDevices() {
+    const ids = [];
+    for (const [id, job] of otaJobs.entries()) {
+        if (job.status === 'sent' || job.status === 'json_saved') ids.push(id);
+    }
+    if (ids.length === 0) return;
+    log('info', `🔄 Đang kiểm tra lại ${ids.length} thiết bị đã gửi OTA...`);
+    await Promise.all(ids.map(id => checkSingleDevice(id, false)));
+}
+
+function initApp() {
+    autoLoadDefaultFirmware();
+}
+
+// Auto-unlock if already logged in on index.html
+if (sessionStorage.getItem('fw_auth') === '1') {
+    $('loginGate').style.display = 'none';
+    $('appContent').style.display = 'block';
+    initApp();
+}
+
+window.doLogin = doLogin;
+window.scanDevices = scanDevices;
+window.applyClientFilter = applyClientFilter;
+window.setTab = setTab;
+window.triggerQuickOta = triggerQuickOta;
+window.checkSingleDevice = checkSingleDevice;
+window.refreshSentDevices = refreshSentDevices;
+window.presetNeedUpdate = presetNeedUpdate;
+window.presetAlreadyUpdated = presetAlreadyUpdated;
+</script>
+</body>
+</html>
