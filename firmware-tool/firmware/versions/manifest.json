@@ -50,6 +50,54 @@
   },
   "versions": [
     {
+      "id": "fw_50_285_PRO_MASTER",
+      "file": "firmware/versions/fw_50_285_PRO_MASTER.bin.enc",
+      "version": "50.285 PRO",
+      "versionNum": 285,
+      "board": "PRO_MULTI",
+      "kind": "pro",
+      "category": "pro_latest",
+      "mqttServer": "mqtt-pro",
+      "date": "2026-12-26",
+      "sizeBytes": 1028096,
+      "sha256": "74d5f400285dd916",
+      "pins": "Đa mạch (Tự động vá chân HWPROF cho V4NEW2 / V3 / V-CANO / V4ZENO / V4NEW1 / V-HITEK / V4OLD / V2 / V1)",
+      "note": "Bản Master Mới Nhất 50.285 PRO (Đa bo mạch 9 chuẩn HWPROF + DVGPIO1, MQTT-Pro + Shadow App cũ, Web 192.168.4.1, BLE 0-Pass, Mở rộng 2x1.5MB)",
+      "recommended": true
+    },
+    {
+      "id": "fw_50_284_PRO_MASTER",
+      "file": "firmware/versions/fw_50_284_PRO_MASTER.bin.enc",
+      "version": "50.284 PRO",
+      "versionNum": 284,
+      "board": "PRO_MULTI",
+      "kind": "pro",
+      "category": "pro_history",
+      "mqttServer": "mqtt-pro",
+      "date": "2026-12-26",
+      "sizeBytes": 1018144,
+      "sha256": "cb4a12de6741492f",
+      "pins": "Đa mạch (Tự động vá chân HWPROF cho V4NEW2 / V3 / V-CANO / V4ZENO / V4NEW1 / V-HITEK / V4OLD / V2 / V1)",
+      "note": "Bản 50.284 PRO (Đa bo mạch 9 chuẩn HWPROF, tự cứu hộ OTA .json khi mất MQTT 45s)",
+      "recommended": false
+    },
+    {
+      "id": "fw_50_255_PRO_MASTER",
+      "file": "firmware/versions/fw_50_255_PRO_MASTER.bin.enc",
+      "version": "50.255 PRO",
+      "versionNum": 255,
+      "board": "PRO_MULTI",
+      "kind": "pro",
+      "category": "pro_history",
+      "mqttServer": "mqtt-pro",
+      "date": "2026-12-26",
+      "sizeBytes": 1023632,
+      "sha256": "b98e9857b4050bf3",
+      "pins": "Đa mạch (Tự động vá chân HWPROF cho V4NEW2 / V3 / V-CANO / V4ZENO / V4NEW1 / V-HITEK / V4OLD / V2 / V1)",
+      "note": "Bản cầu nối 50.255 PRO (Đa bo mạch 9 chuẩn HWPROF, mở rộng phân vùng 2x1.5MB từ xa)",
+      "recommended": false
+    },
+    {
       "id": "fw_43_177_V4NEW2",
       "file": "firmware/versions/fw_43_177_V4NEW2.bin.enc",
       "version": "43.177 V4NEW2",
@@ -724,5 +772,6 @@
       "note": "Bản 20.51 V4NEW2 đời cũ (20.x)",
       "recommended": false
     }
-  ]
+  ],
+  "proDefaultId": "fw_50_285_PRO_MASTER"
 }

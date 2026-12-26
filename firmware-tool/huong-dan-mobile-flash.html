@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hướng Dẫn Nạp Mạch Gateway Trắng Bằng Điện Thoại Android &amp; iPhone (iOS)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1120; --card: #131c31; --bg3: #1e293b; --border: #26354d;
+  --text: #e2e8f0; --muted: #94a3b8; --accent: #6366f1; --accent2: #818cf8;
+  --green: #22c55e; --orange: #f59e0b; --cyan: #38bdf8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 16px; }
+.wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.hero { background: linear-gradient(135deg, #172554, #1e1b4b); border: 1px solid #3730a3; border-radius: 14px; padding: 22px; }
+.hero h1 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.hero p { font-size: 13.5px; color: #c7d2fe; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+h2 { font-size: 16px; color: var(--cyan); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+h3 { font-size: 14px; color: #a5b4fc; margin: 12px 0 6px; }
+p, li { font-size: 13.5px; color: var(--text); }
+ul, ol { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+code { background: #090e1a; border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; font-family: monospace; color: #86efac; font-size: 12.5px; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+th { background: var(--bg3); color: #cbd5e1; font-weight: 600; }
+.tip { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.35); color: #bbf7d0; padding: 11px 14px; border-radius: 10px; font-size: 13px; margin-top: 10px; }
+.warn { background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.38); color: #fde68a; padding: 11px 14px; border-radius: 10px; font-size: 13px; margin-top: 10px; }
+.back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; margin-top: 12px; }
+.table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>📱 Hướng Dẫn Thực Chiến: Quên Đem Máy Tính — Dùng ĐT Android &amp; iPhone Nạp Mạch Gateway Trắng</h1>
+    <p>Áp dụng trực tiếp trên <strong>navis.iotdaiviet.com/firmware-tool/ (v4.0)</strong> cho cả <strong>FW Mới (50.285 PRO Đa Mạch)</strong> &amp; <strong>FW Cũ (43.177 · 9 Dòng Mạch)</strong> kèm bảng phân vùng mở rộng <strong>2 × 1.5 MB OTA</strong>.</p>
+    <a class="back-btn" href="index.html">⬅️ Quay Lại Trang Nạp Firmware</a>
+  </div>
+
+  <div class="card">
+    <h2>1️⃣ So Sánh Nhanh: Điện Thoại Android vs iPhone (iOS)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tiêu chí</th>
+            <th>🤖 Điện Thoại Android (Khuyên dùng số 1)</th>
+            <th>🍎 iPhone / iPad (iOS)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cắm cáp USB-TTL có sẵn (CH340 / CP2102 / FTDI)?</strong></td>
+            <td><strong>✅ CẮM THẲNG ĐƯỢC 100%</strong> qua đầu chuyển <strong>Type-C OTG (~15k)</strong></td>
+            <td><strong>❌ Không cắm thẳng CH340 được</strong> (Apple khóa cứng driver USB-Serial trong nhân iOS)</td>
+          </tr>
+          <tr>
+            <td><strong>Cần cài thêm App không?</strong></td>
+            <td><strong>Không cần cài App</strong> — Mở thẳng <strong>Chrome</strong> vào trang Flasher này</td>
+            <td><strong>Cách 1 (0 cài App):</strong> Dùng đầu chuyển bỏ túi <code>Navis Pocket Bridge</code> (~50k) mở trên <strong>Safari</strong><br><strong>Cách 2 (BLE):</strong> Dùng trình duyệt miễn phí <strong>Bluefy</strong> trên App Store</td>
+          </tr>
+          <tr>
+            <td><strong>Chip cáp hỗ trợ</strong></td>
+            <td><code>CH340/341</code>, <code>CH343/CH9102</code>, <code>CP2102/2104</code>, <code>FTDI</code>, <code>PL2303</code>, <code>ESP32-S3 Type-C</code></td>
+            <td>Đầu chuyển <code>ESP32-S3 / ESP32-C3</code> hàn sẵn 4–6 dây cắm vào header mạch Gateway</td>
+          </tr>
+          <tr>
+            <td><strong>Đọc MAC, Serial Monitor &amp; Cài IP Tĩnh USB</strong></td>
+            <td><strong>✅ Trực tiếp 100% ngay trên trang này</strong></td>
+            <td><strong>✅ Đầy đủ</strong> tại <code>http://192.168.4.1</code> (hoặc <code>192.168.7.1</code> cáp Type-C)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2️⃣ Quy Trình Nạp Bằng Điện Thoại ANDROID + Đầu OTG (25 Giây)</h2>
+    <ol>
+      <li><strong>Đấu dây cáp USB-TTL vào mạch Gateway trắng (chân P2 / J1):</strong>
+        <code>GND ↔ GND</code> · <code>TX cáp ↔ RX0 mạch (GPIO3)</code> · <code>RX cáp ↔ TX0 mạch (GPIO1)</code> · <code>5V ↔ 5V</code> (hoặc <code>3V3 ↔ 3V3</code>). Cắm cáp vào điện thoại Android qua đầu <strong>Type-C OTG</strong>.</li>
+      <li><strong>Vào chế độ nạp (nếu dùng cáp 4 dây không nối chân DTR/RTS):</strong> Đè giữ nút <strong><code>BUTTON (IO0)</code></strong> trên mạch → bấm nhả nút <strong><code>RESET</code></strong> 1 cái → thả nút <strong><code>BUTTON</code></strong>. <em>(Mạch NM04 Type-C hoặc cáp 6 dây tự kích không cần bấm).</em></li>
+      <li><strong>Chọn Firmware trên Chrome Android:</strong>
+        <ul>
+          <li><strong>FW Mới (Khuyên dùng):</strong> Bấm lọc <code>⚡ FW Mới (50.xxx PRO)</code> → chọn <code>50.285 PRO ★ MASTER</code> → chọn đúng <strong>1 trong 9 dòng bo mạch</strong> ở ô bên dưới để trang web tự vá chân <code>HWPROF</code>.</li>
+          <li><strong>FW Cũ:</strong> Bấm lọc <code>🛡️ FW Cũ (43.xxx · 9 Mạch)</code> → chọn đúng bản <code>43.177</code> của bo mạch.</li>
+        </ul>
+      </li>
+      <li><strong>Nhập Device ID</strong> (hoặc để trống để tự đọc địa chỉ MAC gốc <code>NM03-XXXX</code>), giữ phân vùng <strong><code>🧩 2×1.5 MB OTA</code></strong> và tốc độ <strong><code>230400 baud</code></strong>.</li>
+      <li>Bấm <strong><code>⚡ Flash Cáp Trực Tiếp</code></strong> → Bấm <strong>OK</strong> cho phép Chrome truy cập USB → Đợi <code>100%</code> rồi bấm nút <code>RESET</code> trên mạch để chạy!</li>
+    </ol>
+    <div class="tip">💡 <strong>Mẹo trên máy Oppo / Vivo / Realme:</strong> Nếu cắm đầu OTG chưa thấy đèn cáp sáng, vào <em>Cài đặt → Kết nối OTG (OTG Connection)</em> gạt <strong>Bật</strong>. Máy Samsung / Xiaomi / Pixel tự nhận ngay.</div>
+  </div>
+
+  <div class="card">
+    <h2>3️⃣ Quy Trình Nạp Bằng iPHONE / iPAD (iOS Safari · Đầu Chuyển 50k)</h2>
+    <p>Để sẵn trong cặp 1 đầu chuyển <strong><code>Navis Pocket Bridge</code></strong> (mạch <code>ESP32-S3-Zero</code> hoặc <code>ESP32-C3 SuperMini</code> đã nạp <code>navis_pocket_flasher.ino</code>, nối 6 dây ra đầu cắm mạch Gateway: <code>5V, GND, TX→RX0, RX←TX0, IO5→IO0, IO6→EN</code>):</p>
+    <ol style="margin-top:8px;">
+      <li><strong>Bước 1 (Trên Safari 4G):</strong> Mở trang Flasher → chọn <strong>FW Mới 50.285 PRO</strong> (kèm dòng mạch) hoặc <strong>FW Cũ 43.177</strong> → nhập <strong>Device ID</strong> → bấm nút xanh <strong><code>📦 1. Tải File Full Flash Mạch Trắng (0x0 .bin)</code></strong> để lưu file gộp (~1.06 MB) vào mục <em>Tệp (Files)</em> trên iPhone.</li>
+      <li><strong>Bước 2 (Cắm vào mạch trắng):</strong> Cắm dây đầu chuyển vào mạch Gateway trắng, cấp nguồn 5V từ cổng Type-C iPhone 15/16/17 (hoặc nguồn tủ / sạc dự phòng) và kết nối Wi-Fi <strong><code>Navis-Cable-Flasher</code></strong> (mật khẩu <code>12345678</code>).</li>
+      <li><strong>Bước 3 (Bắn Flash 14 giây):</strong> Mở <strong><code>http://192.168.4.1</code></strong> trên Safari → chọn file <code>DaiViet_FULL_0x0_...bin</code> vừa tải → bấm <strong><code>⚡ Nạp Vào Mạch Gateway Ngay</code></strong> → 14 giây sau mạch trắng nạp xong cả Bootloader + Partition <code>2×1.5MB</code> + Firmware và tự khởi động!</li>
+    </ol>
+    <div class="warn">⚡ <strong>Cách phụ qua Bluetooth trên iPhone:</strong> Tải app trình duyệt miễn phí <strong>Bluefy – Web BLE Browser</strong> trên App Store → mở lại trang <code>navis.iotdaiviet.com/firmware-tool/</code> bên trong Bluefy để kết nối trực tiếp Bluetooth <code>Navis-BLE-Flasher</code>!</div>
+  </div>
+</div>
+</body>
+</html>

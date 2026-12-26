@@ -7,6 +7,7 @@
 <meta name="description" content="Flash ESP32-S3 Gateway PLC firmware directly from your browser via USB">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="navis-mobile-serial.js"></script>
 <script type="module" src="https://unpkg.com/esptool-js@0.4.3/bundle.js"></script>
 <style>
 :root {
@@ -1777,21 +1778,26 @@ window.getDeviceState = async function() {
     }
 };
 
-// Check mobile mode
-const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || !('serial' in navigator);
-if (isMobileDevice) {
-    const cardsToHide = ['flashedHistoryCard', 'flashMonitorCard', 'serialMonitorCard'];
+// Check mobile mode (Unlock Android OTG WebUSB & Bluefy WebBLE direct cable flashing on NM04 ESP32-S3!)
+const canDirectCable = window.NavisMobileSerial
+    ? window.NavisMobileSerial.canDirectFlashInBrowser
+    : ('serial' in navigator);
+if (!canDirectCable) {
+    const cardsToHide = ['flashMonitorCard', 'serialMonitorCard'];
     cardsToHide.forEach(id => {
         const el = $(id);
         if (el) el.style.display = 'none';
     });
     const subTitle = document.querySelector('.header p');
-    if (subTitle) subTitle.textContent = 'Cập nhật firmware NM04 từ xa (OTA) trực tiếp từ điện thoại';
+    if (subTitle) subTitle.textContent = 'iOS Safari: Hỗ trợ OTA từ xa & Tạo QR (Để nạp cáp trực tiếp NM04 bằng ĐT, dùng Android OTG Chrome hoặc đầu chuyển Pocket Bridge)';
+} else if (window.NavisMobileSerial && !window.NavisMobileSerial.hasNativeWebSerial && window.NavisMobileSerial.hasWebUsb) {
+    const subTitle = document.querySelector('.header p');
+    if (subTitle) subTitle.textContent = '🤖 Đã bật nạp trực tiếp NM04 (ESP32-S3) qua cáp Type-C OTG trên Android Chrome (WebUSB)!';
 }
 
 autoLoadFirmware();
-log('info', isMobileDevice ? '📱 Mobile Mode: OTA Update ready' : '🚀 Desktop Mode: ESP32-S3 Flasher & OTA ready');
-log('info', '💡 Kết nối cáp Type-C vào cổng USB của NM04 và nhấn Flash.');
+log('info', canDirectCable ? '🚀 Direct USB/OTG Mode: ESP32-S3 NM04 Flasher & OTA ready!' : '📱 iOS Mode: OTA Update & QR ready');
+log('info', '💡 Kết nối cáp Type-C (PC hoặc ĐT Android OTG) vào cổng USB của NM04 và nhấn Flash.');
 </script>
 </div>
 

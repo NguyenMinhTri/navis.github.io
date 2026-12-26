@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="firmware-catalog.js"></script>
+<script src="navis-mobile-serial.js"></script>
 <script type="module" src="https://unpkg.com/esptool-js@0.4.3/bundle.js"></script>
 <style>
 :root {
@@ -193,8 +194,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <div id="appContent" style="display:none;">
 <div class="header">
-    <h1>⚡ <span>Navis Firmware Flasher</span> <small style="font-size: 11px; font-weight: normal; color: var(--text2); background: var(--bg3); border: 1px solid var(--border); padding: 2px 8px; border-radius: 12px; margin-left: 10px; vertical-align: middle; display: inline-block;">Web v3.7 (21/08/2026)</small></h1>
-    <p>Flash ESP32 firmware trực tiếp từ trình duyệt qua USB</p>
+    <h1>⚡ <span>Navis Firmware Flasher</span> <small style="font-size: 11px; font-weight: normal; color: var(--text2); background: var(--bg3); border: 1px solid var(--border); padding: 2px 8px; border-radius: 12px; margin-left: 10px; vertical-align: middle; display: inline-block;">Web v4.0 · PC + Android OTG + iOS · FW Mới &amp; Cũ</small></h1>
+    <p id="headerSubtitle">Nạp trực tiếp Mạch Gateway Trắng qua cáp USB / Android OTG / Đầu chuyển iPhone cho cả FW Mới (50.xxx PRO) &amp; FW Cũ (43.xxx)</p>
+    <div style="margin-top:9px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <a href="huong-dan-mobile-flash.html" target="_blank" style="padding:6px 13px;border-radius:8px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.38);color:#38bdf8;text-decoration:none;font-size:12px;font-weight:600;">📖 HDSD Đấu Dây &amp; Nạp Mạch Trắng Bằng Điện Thoại (Android / iPhone)</a>
+    </div>
     <div class="local-only-nav" data-display="flex" style="display:none;margin-top:10px;justify-content:center;gap:8px;flex-wrap:wrap;">
         <a href="ota-quick.html" style="padding:7px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-size:12px;font-weight:600;">🚀 Mở trang Update OTA Nhanh (Local · Dò lọc &amp; 1-Click)</a>
         <a href="encrypt.html" style="padding:7px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text2);text-decoration:none;font-size:12px;font-weight:600;">🔐 Mã hóa .bin.enc</a>
@@ -202,18 +206,62 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 
 <div class="container" id="mainContent">
+    <!-- Mobile / OTG / iOS Field Flasher Status Banner -->
+    <div class="card" id="mobilePlatformCard" style="padding:14px 18px;border-color:rgba(99,102,241,.42);background:linear-gradient(135deg,rgba(26,26,36,.96),rgba(30,27,75,.55));">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="platIcon" style="font-size:18px;">🔌</span>
+                <strong id="platTitle" style="font-size:13.5px;color:#e0e7ff;">Đang kiểm tra chế độ nạp cáp...</strong>
+                <span id="platBadge" class="badge badge-ok">Ready</span>
+            </div>
+            <div id="transportToggleWrap" style="display:none;align-items:center;gap:6px;">
+                <label style="font-size:11px;color:var(--text2);">Cổng nạp:</label>
+                <select id="transportModeSelect" onchange="onChangeTransportMode(this.value)" style="padding:5px 9px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;font-weight:600;">
+                    <option value="auto">🔌 Cáp USB / OTG Trực Tiếp (CH340/CP2102/FTDI/Type-C)</option>
+                    <option value="webble">📶 Đầu Chuyển BLE-UART (Không dây / Bluefy iOS)</option>
+                </select>
+            </div>
+        </div>
+        <div id="platGuide" style="font-size:12px;color:#cbd5e1;margin-top:7px;line-height:1.55;"></div>
+        <div id="iosBridgeActions" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(129,140,248,.35);gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-green btn-sm" onclick="exportPatchedBinary(true)">📦 1. Tải File Full Flash Mạch Trắng (0x0 .bin)</button>
+            <a href="http://192.168.7.1" target="_blank" rel="noopener" class="btn btn-accent btn-sm" style="text-decoration:none;">🔌 2A. Mở Cáp Type-C iPhone (192.168.7.1)</a>
+            <a href="http://192.168.4.1" target="_blank" rel="noopener" class="btn btn-sm" style="background:var(--bg3);color:#38bdf8;border:1px solid rgba(56,189,248,.4);text-decoration:none;">📶 2B. Mở Đầu Nạp Wi-Fi (192.168.4.1)</a>
+        </div>
+    </div>
+
     <!-- Firmware Status & Historical Versions / Board Selector -->
     <div class="card">
-        <div class="card-title">
-            📦 Chọn Phiên Bản Firmware &amp; Loại Mạch Gateway
+        <div class="card-title" style="flex-wrap:wrap;">
+            📦 Chọn Phiên Bản Firmware (FW Mới PRO &amp; FW Cũ)
             <span class="badge" id="fwBadge">Loading...</span>
+            <div style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" id="catTabAll" class="btn btn-sm" style="padding:4px 10px;font-size:11px;background:var(--accent);color:#fff;" onclick="setCatalogFilter('all')">Tất cả</button>
+                <button type="button" id="catTabPro" class="btn btn-sm" style="padding:4px 10px;font-size:11px;background:var(--bg);border:1px solid var(--border);color:#a5b4fc;" onclick="setCatalogFilter('pro')">⚡ FW Mới (50.xxx PRO)</button>
+                <button type="button" id="catTabLeg" class="btn btn-sm" style="padding:4px 10px;font-size:11px;background:var(--bg);border:1px solid var(--border);color:#86efac;" onclick="setCatalogFilter('legacy')">🛡️ FW Cũ (43.xxx · 9 Mạch)</button>
+            </div>
         </div>
         <div class="field" style="margin-bottom:12px;">
-            <label>Kho phiên bản (Bản 43.177 chuẩn chân cho 9 loại mạch + Lịch sử các bản FW cũ để Rollback)</label>
+            <label>Kho phiên bản trên GitHub (Đầy đủ FW Mới 50.285 PRO Đa Mạch + FW Cũ 43.177 chuẩn 9 mạch &amp; Lịch sử)</label>
             <select id="versionSelect" onchange="onSelectCatalogVersion(this.value)">
-                <option value="__default__">⏳ Đang tải danh sách phiên bản cũ &amp; các dòng mạch...</option>
+                <option value="__default__">⏳ Đang tải danh sách FW Mới &amp; FW Cũ...</option>
             </select>
             <div id="versionNote" style="font-size:11.5px;color:var(--text2);margin-top:5px;line-height:1.45;"></div>
+        </div>
+        <div class="field" id="proHwProfRow" style="display:none;margin-bottom:12px;padding:11px 13px;border-radius:10px;background:rgba(99,102,241,.10);border:1px solid rgba(99,102,241,.38);">
+            <label style="color:#c7d2fe;">🎛️ Chọn Dòng Mạch Phần Cứng Cần Vá Chân Cho FW Mới PRO (Tự patch HWPROF ngay trên trình duyệt ĐT / PC)</label>
+            <select id="proHwProfSelect" onchange="onProHwProfChange()" style="margin-top:4px;font-size:13.5px;">
+                <option value="V4NEW2">V4NEW2 — Chuẩn LAN + Wi-Fi + 4G SIM (TX33/RX14/PW12 · RS485 16/4/5)</option>
+                <option value="V3">V3 — Ethernet + Wi-Fi · Không 4G (RS485 14/13/12 · LED 16)</option>
+                <option value="VCANO">VCANO — Mạch V-CANO (Xung LAN GPIO0 · SIM 4/33/27 · RS485 17/16 Auto)</option>
+                <option value="V4ZENO">V4ZENO — Mạch V4ZENO (Xung LAN GPIO0 · SIM 26/27/25 · RS485 16/17 Auto)</option>
+                <option value="V4NEW1">V4NEW1 — Đảo chân SIM (TX14/RX33/PW12 · RS485 16/4/5)</option>
+                <option value="VHITEK">VHITEK — Mạch V-HITEK (SIM 16/17/26 · RS485 2/15 Auto)</option>
+                <option value="V4OLD">V4OLD — Đời đầu Wi-Fi + 4G (SIM 12/13/18 · RS485 5/2/4 · Không LAN)</option>
+                <option value="V2">V2 — Chỉ Wi-Fi (RS485 4/15/2 · LED 32/33/25)</option>
+                <option value="V1">V1 — Chỉ Wi-Fi đời đầu (RS485 4/5/16 · LED 12/14/27)</option>
+            </select>
+            <div style="font-size:11.5px;color:#a5b4fc;margin-top:5px;">✨ Chỉ 1 file FW Pro duy nhất tương thích cả 9 loại bo mạch — tự tính lại Checksum XOR &amp; SHA-256 chuẩn Espressif!</div>
         </div>
         <div id="fwInfo">
             <div class="info-grid">
@@ -319,10 +367,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     <!-- Flash & Monitor -->
     <div class="card" id="flashMonitorCard">
-        <div class="card-title">⚡ Flash & Monitor</div>
+        <div class="card-title" style="flex-wrap:wrap;">
+            ⚡ Nạp Cáp Mạch Gateway Trắng (USB / Android OTG) &amp; Xuất File .bin
+            <span class="badge badge-ok" id="flashCapBadge">Full Flash 0x1000..0x10000</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
+            <div class="field" style="margin-bottom:0;">
+                <label>Bảng Phân Vùng Mạch Trắng (4MB Flash)</label>
+                <select id="partLayoutSelect" style="font-size:12.5px;padding:8px 10px;">
+                    <option value="2x15m" selected>🧩 2×1.5 MB OTA + 960KB Vault (Khuyên dùng · Cả FW Mới &amp; Cũ)</option>
+                    <option value="2x1m">📦 2×1.0 MB + Factory (Chuẩn cũ)</option>
+                </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+                <label>Tốc Độ Nạp Cáp (Baudrate)</label>
+                <select id="flashBaudSelect" style="font-size:12.5px;padding:8px 10px;">
+                    <option value="460800">⚡ 460800 baud (Nhanh — PC / Cáp ngắn tốt)</option>
+                    <option value="230400">📱 230400 baud (Ổn định nhất cho ĐT Android OTG)</option>
+                    <option value="115200">🛡️ 115200 baud (An toàn tuyệt đối / Cáp dài / BLE)</option>
+                </select>
+            </div>
+        </div>
         <div class="btn-row">
             <button class="btn btn-green" id="flashBtn" onclick="startFlash()" disabled>
-                ⚡ Flash Firmware
+                ⚡ Flash Cáp Trực Tiếp
+            </button>
+            <button class="btn btn-accent" id="exportFullBinBtn" onclick="exportPatchedBinary(true)" title="Gộp Bootloader + Partition + OTA Data + App đã patch ID/Chân thành 1 file 0x0 duy nhất để nạp mạch trắng trên iPhone / Tool ngoài">
+                📦 Tải Full Flash Mạch Trắng (0x0 .bin)
+            </button>
+            <button class="btn btn-sm" id="exportAppBinBtn" style="background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:10px 14px;" onclick="exportPatchedBinary(false)" title="Tải riêng file App .bin (0x10000) đã patch Device ID & HWPROF">
+                💾 Tải App .bin (0x10000)
             </button>
             <button class="btn btn-accent" id="monitorBtn" onclick="toggleMonitor()" style="display:none;">
                 📟 Start Monitor
@@ -330,6 +404,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <button class="btn btn-red btn-sm" id="disconnectBtn" onclick="disconnect()" style="display:none;">
                 ⏏ Ngắt kết nối
             </button>
+        </div>
+        <div id="manualBootHint" style="margin-top:10px;padding:9px 12px;border-radius:8px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.28);font-size:12px;color:#fde68a;line-height:1.5;">
+            💡 <strong>Mẹo nạp Mạch Gateway Trắng dùng cáp 4 dây (chân P2 / J1 không nối DTR/RTS):</strong><br>
+            1️⃣ Cắm cáp <code>GND · TX · RX · 5V(3V3)</code> (nhớ chéo TX↔RX) &nbsp;→&nbsp; 2️⃣ Đè giữ nút <strong>BUTTON (IO0)</strong> trên mạch, bấm nhả nút <strong>RESET</strong> 1 cái rồi thả <strong>BUTTON</strong> &nbsp;→&nbsp; 3️⃣ Bấm <strong>⚡ Flash Cáp Trực Tiếp</strong>!
         </div>
         <div class="progress-bar" id="progressBar" style="display:none;">
             <div class="progress-fill" id="progressFill"></div>
@@ -339,11 +417,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <span>🔌 Cổng COM đã lưu: <strong id="savedPortName" style="color:var(--accent2);font-family:monospace;">—</strong></span>
             <button class="btn btn-sm" style="padding:2px 6px;background:var(--bg3);color:var(--red);border:1px solid var(--border);font-size:10px;border-radius:4px;font-weight:500;" onclick="clearSavedPort()">Xóa ghi nhớ</button>
         </div>
-        <div style="font-size:12px;color:var(--text2);margin-top:10px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span>💡 Không nhận cổng COM?</span>
-            <a href="DRIVER-CAP.zip" download style="color:var(--accent2);text-decoration:none;font-weight:600;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">📥 Tải Driver USB-Serial (DRIVER-CAP.zip)</a>
+        <div id="driverDownloadHint" style="font-size:12px;color:var(--text2);margin-top:10px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span>💡 PC Windows không nhận cổng COM?</span>
+            <a href="DRIVER-CAP.zip" download style="color:var(--accent2);text-decoration:none;font-weight:600;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">📥 Tải Driver CH340 Windows (DRIVER-CAP.zip)</a>
+            <span style="color:#86efac;">· Điện thoại Android dùng cáp OTG tự nhận trực tiếp không cần cài driver!</span>
         </div>
-        <!-- QR block removed - now using realtime QR preview in Device ID card -->
     </div>
 
     <!-- Serial Monitor (standalone) -->
@@ -610,13 +688,53 @@ const FLASH_OFFSETS = {
 // ===== Port Memory helper =====
 const USB_CHIP_NAMES = {
     '0x10C4_0xEA60': 'CP2102/CP2104 (Silicon Labs)',
-    '0x1A86_0x7523': 'CH340/CH341',
+    '0x1A86_0x7523': 'CH340/CH341 (WCH)',
+    '0x1A86_0x5523': 'CH341A (WCH)',
+    '0x1A86_0x55D3': 'CH343 High-Speed (WCH)',
+    '0x1A86_0x55D4': 'CH9102 (WCH)',
     '0x0403_0x6001': 'FTDI FT232R',
     '0x0403_0x6010': 'FTDI FT2232',
-    '0x0403_0x6015': 'FTDI FT230X',
-    '0x1A86_0x55D4': 'CH9102',
-    '0x303A_0x1001': 'ESP32-S2 (native USB)',
-    '0x303A_0x0002': 'ESP32-S3 (native USB)',
+    '0x0403_0x6015': 'FTDI FT230X/231X',
+    '0x067B_0x2303': 'Prolific PL2303',
+    '0x067B_0x23A3': 'Prolific PL2303GC',
+    '0x303A_0x1001': 'ESP32-S3/C3/C6 Native USB',
+    '0x303A_0x0002': 'ESP32-S2 Native USB',
+    '0xB1E0_0x0001': 'BLE-UART Wireless Bridge',
+};
+let catalogFilterMode = 'all'; // 'all' | 'pro' | 'legacy'
+
+function getActiveFlashBaud() {
+    const el = $('flashBaudSelect');
+    return el ? (parseInt(el.value, 10) || 230400) : 460800;
+}
+
+function getSelectedProBoard() {
+    const el = $('proHwProfSelect');
+    return el ? (el.value || 'V4NEW2') : 'V4NEW2';
+}
+
+window.onChangeTransportMode = function(mode) {
+    if (window.NavisMobileSerial) {
+        window.NavisMobileSerial.setTransportMode(mode);
+        log('info', `🔌 Đã chuyển chế độ cổng kết nối sang: ${mode === 'webble' ? 'BLE-UART Bridge' : 'Cáp USB / OTG Trực Tiếp'}`);
+    }
+};
+
+window.onProHwProfChange = function() {
+    const prof = getSelectedProBoard();
+    if (currentBinInspect && currentBinInspect.isPro && currentBinInspect.canPatchHwProf && window.NavisFwCatalog) {
+        const bd = window.NavisFwCatalog.getBoardDef(prof);
+        currentBinInspect.board = prof;
+        currentBinInspect.boardDef = bd;
+        if ($('infoBoard')) {
+            $('infoBoard').innerHTML = `<span class="board-pill ${bd.badgeCls || 'board-pro'}">⚡ PRO → ${bd.shortLabel || prof}</span>`;
+        }
+        if ($('infoPins')) {
+            $('infoPins').textContent = bd.pins || '—';
+        }
+        log('info', `🎛️ FW Pro sẽ tự động vá chân phần cứng sang mạch [${prof}]: ${bd.pins}`);
+        renderHardwareGuardBanner();
+    }
 };
 
 function getPortLabel(vid, pid, comNum) {
@@ -879,12 +997,32 @@ function analyzeFirmware() {
     const magic = firmwareBuffer[0];
     const hashAppended = (firmwareBuffer[23] & 0x01) === 1;
 
-    // Update UI
+    // Update UI + Show/Hide FW Pro 9-Board Dynamic HWPROF Selector
+    const isProPatchable = !!(currentBinInspect && currentBinInspect.isPro && currentBinInspect.canPatchHwProf);
+    if ($('proHwProfRow')) {
+        $('proHwProfRow').style.display = isProPatchable ? 'block' : 'none';
+    }
+    if (isProPatchable) {
+        // Sync dropdown with detected target device board if available, else binary's default HWPROF
+        const detCode = (detectedTargetDevice && detectedTargetDevice.boardInfo && !detectedTargetDevice.boardInfo.blocked &&
+            detectedTargetDevice.boardInfo.code !== 'UNKNOWN' && detectedTargetDevice.boardInfo.code !== 'PRO_MULTI')
+            ? detectedTargetDevice.boardInfo.code
+            : ((currentBinInspect.board && currentBinInspect.board !== 'PRO_MULTI') ? currentBinInspect.board : 'V4NEW2');
+        if ($('proHwProfSelect') && Array.from($('proHwProfSelect').options).some(o => o.value === detCode)) {
+            $('proHwProfSelect').value = detCode;
+        }
+        const activeProf = getSelectedProBoard();
+        const bd = window.NavisFwCatalog ? window.NavisFwCatalog.getBoardDef(activeProf) : (currentBinInspect.boardDef || {});
+        currentBinInspect.board = activeProf;
+        currentBinInspect.boardDef = bd;
+    }
+
     $('infoSize').textContent = `${(firmwareBuffer.length / 1024).toFixed(1)} KB`;
     $('infoVersion').textContent = version + (versionNum ? ` (NUM: ${versionNum})` : '');
     if ($('infoBoard') && currentBinInspect) {
         const bd = currentBinInspect.boardDef || {};
-        $('infoBoard').innerHTML = `<span class="board-pill ${bd.badgeCls || 'board-unknown'}">${bd.shortLabel || currentBinInspect.board}</span>`;
+        const lbl = isProPatchable ? `⚡ PRO → ${bd.shortLabel || currentBinInspect.board}` : (bd.shortLabel || currentBinInspect.board);
+        $('infoBoard').innerHTML = `<span class="board-pill ${bd.badgeCls || 'board-unknown'}">${lbl}</span>`;
     }
     if ($('infoPins') && currentBinInspect) {
         $('infoPins').textContent = (currentBinInspect.boardDef && currentBinInspect.boardDef.pins) || '—';
@@ -941,41 +1079,132 @@ function patchDeviceId(buffer, oldId, newId) {
     return true;
 }
 
-async function recalcChecksum(buffer, oldId, newId) {
-    // ESP32 binary checksum: XOR of all segment data bytes, initial 0xEF
-    // Position: end of file - 33 (if SHA-256 appended) or end of file - 1
-    // Delta approach: new_checksum = old_checksum ^ XOR(old_bytes ^ new_bytes)
-    
+async function recalcChecksum(buffer) {
+    if (window.NavisMobileSerial && typeof window.NavisMobileSerial.recalcFullEsp32Image === 'function') {
+        const r = await window.NavisMobileSerial.recalcFullEsp32Image(buffer);
+        log('info', `🔧 Full ESP32 Checksum: 0x${r.prevXor.toString(16)} → 0x${r.newXor.toString(16)} @ 0x${r.checksumPos.toString(16)}${r.hashAppended ? ' + SHA-256 OK' : ''}`);
+        return;
+    }
     if (buffer[0] !== 0xE9) { log('warn', '⚠️ Not a valid ESP32 image'); return; }
-    
     const hashAppended = (buffer[23] & 0x01) === 1;
     const checksumPos = hashAppended ? buffer.length - 33 : buffer.length - 1;
-    
-    // Calculate XOR delta from changed bytes
-    const encoder = new TextEncoder();
-    const oldBytes = encoder.encode(oldId);
-    const newBytes = encoder.encode(newId);
-    let delta = 0;
-    for (let i = 0; i < oldBytes.length; i++) {
-        const ob = oldBytes[i];
-        const nb = i < newBytes.length ? newBytes[i] : 0; // null-padded
-        if (ob !== nb) delta ^= ob ^ nb;
+    const segCount = buffer[1];
+    let xorSum = 0xEF, pos = 24;
+    const dv = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    for (let s = 0; s < segCount; s++) {
+        const segLen = dv.getUint32(pos + 4, true);
+        pos += 8;
+        for (let i = 0; i < segLen; i++) xorSum ^= buffer[pos + i];
+        pos += segLen;
     }
-    
-    const oldChecksum = buffer[checksumPos];
-    buffer[checksumPos] = (oldChecksum ^ delta) & 0xFF;
-    log('info', `🔧 Checksum: 0x${oldChecksum.toString(16)} → 0x${buffer[checksumPos].toString(16)} @ 0x${checksumPos.toString(16)}`);
-    
-    // Recalc SHA-256 if appended (covers everything before the 32-byte hash)
+    buffer[checksumPos] = xorSum & 0xFF;
     if (hashAppended) {
         const shaStart = checksumPos + 1;
-        const dataToHash = buffer.slice(0, shaStart);
-        const hash = await crypto.subtle.digest('SHA-256', dataToHash);
-        const hb = new Uint8Array(hash);
-        for (let i = 0; i < 32; i++) buffer[shaStart + i] = hb[i];
-        log('info', `🔧 SHA-256 recalculated`);
+        const hash = await crypto.subtle.digest('SHA-256', buffer.slice(0, shaStart));
+        buffer.set(new Uint8Array(hash), shaStart);
     }
 }
+
+/**
+ * Build a fully patched & checksum-verified ESP32 App binary (`0x10000`) in browser RAM:
+ *   1) Patches `Device ID` (works for BOTH FW Mới 50.xxx PRO & FW Cũ 43.xxx)
+ *   2) Patches `HWPROF:<BOARD>` (15-byte slot) when FW Mới PRO is selected
+ *   3) Recalculates full-segment ESP32 ROM XOR checksum + 32-byte SHA-256 validation hash
+ */
+async function buildPatchedAppBuffer(targetDeviceId) {
+    if (!firmwareBuffer) throw new Error('Chưa nạp file Firmware!');
+    const patched = new Uint8Array(firmwareBuffer);
+    let modified = false;
+
+    if (targetDeviceId && originalDeviceId && originalDeviceId !== targetDeviceId) {
+        log('info', `✏️ Patching Device ID: "${originalDeviceId}" → "${targetDeviceId}"`);
+        if (!patchDeviceId(patched, originalDeviceId, targetDeviceId)) {
+            throw new Error(`Không patch được Device ID "${targetDeviceId}" (tối đa ${originalDeviceId.length} ký tự).`);
+        }
+        modified = true;
+    }
+
+    if (currentBinInspect && currentBinInspect.isPro && currentBinInspect.canPatchHwProf && window.NavisMobileSerial) {
+        const targetHw = getSelectedProBoard();
+        const hits = window.NavisMobileSerial.patchHwProfInBinary(patched, targetHw);
+        if (hits > 0) {
+            log('success', `🎛️ Đã vá chân FW Pro sang chuẩn mạch [HWPROF:${targetHw}] (${hits} vị trí)`);
+            modified = true;
+        }
+    }
+
+    if (modified) {
+        await recalcChecksum(patched);
+    }
+    return patched;
+}
+
+/**
+ * Export either:
+ *   - `fullFactoryZero = true`: Single Merged 0x0000 Blank-Board Factory Image
+ *     (bootloader@0x1000 + partition-table(-2x15m)@0x8000 + ota_data@0xD000 + patchedApp@0x10000)
+ *     -> Ready for 1-tap iPhone USB-C / Wi-Fi Pocket Bridge flashing of blank Gateway boards!
+ *   - `fullFactoryZero = false`: Standalone Patched App .bin (0x10000) for Local Web OTA (192.168.4.1)
+ */
+window.exportPatchedBinary = async function(fullFactoryZero = false) {
+    if (!firmwareBuffer) { alert('Vui lòng đợi Firmware tải xong trước!'); return; }
+    let devId = $('deviceIdInput').value.trim();
+    if (!devId) {
+        const entered = prompt('Nhập Mã Thiết Bị (Device ID ≤ 23 ký tự, VD: A-NAVIS-55) để đóng gói vào file .bin:', localStorage.getItem('last_device_id') || 'A-NAVIS-01');
+        if (!entered || !entered.trim()) return;
+        devId = entered.trim();
+        $('deviceIdInput').value = devId;
+        $('otaDeviceIdDisplay').textContent = devId;
+        updateQRPreview(devId);
+    }
+    try {
+        const patchedApp = await buildPatchedAppBuffer(devId);
+        const boardCode = (currentBinInspect && currentBinInspect.isPro && currentBinInspect.canPatchHwProf)
+            ? getSelectedProBoard()
+            : ((currentBinInspect && currentBinInspect.board) || 'GW');
+        const kindTag = (currentBinInspect && currentBinInspect.isPro) ? 'PRO' : 'STD';
+
+        let outBytes = patchedApp;
+        let outName = `DaiViet_${kindTag}_${boardCode}_${devId}.bin`;
+
+        if (fullFactoryZero) {
+            const use2x15m = !$('partLayoutSelect') || $('partLayoutSelect').value === '2x15m';
+            const ptFile = use2x15m ? 'firmware/partition-table-2x15m.bin' : 'firmware/partition-table.bin';
+            log('info', `📦 Đang tải Bootloader + Partition (${use2x15m ? '2x1.5MB' : '2x1.0MB'}) + OTA Data để đóng gói Full Flash mạch trắng...`);
+            const [bl, pt, od] = await Promise.all([
+                loadStaticBin('firmware/bootloader.bin'),
+                loadStaticBin(ptFile),
+                loadStaticBin('firmware/ota_data_initial.bin'),
+            ]);
+            outBytes = window.NavisMobileSerial.buildMergedFactoryBin([
+                { address: FLASH_OFFSETS.bootloader, data: bl },
+                { address: FLASH_OFFSETS.partition, data: pt },
+                { address: FLASH_OFFSETS.otadata, data: od },
+                { address: FLASH_OFFSETS.app, data: patchedApp },
+            ]);
+            outName = `DaiViet_FULL_0x0_${kindTag}_${boardCode}_${use2x15m ? '2x15M_' : ''}${devId}.bin`;
+        }
+
+        const blob = new Blob([outBytes], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = outName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        localStorage.setItem('last_device_id', devId);
+        saveHistory(devId);
+        addFlashedDevice(devId);
+        log('success', `📥 Đã xuất file ${outName} (${(outBytes.length / 1024).toFixed(1)} KB · XOR + SHA-256 hợp lệ 100%)!`);
+        $('statusText').textContent = `✅ Đã tải ${outName} (${(outBytes.length / 1024).toFixed(0)} KB)`;
+    } catch (e) {
+        log('error', `❌ Xuất file .bin lỗi: ${e.message}`);
+        alert('Lỗi xuất file .bin: ' + e.message);
+    }
+};
 
 // ===== Flash =====
 async function loadStaticBin(url) {
@@ -1004,8 +1233,9 @@ window.startFlash = async function() {
                 transport = new Transport(port, true);
             }
             let detectedMac = null;
+            const activeBaud = getActiveFlashBaud();
             const loaderOptions = {
-                transport, baudrate: 460800, romBaudrate: 115200,
+                transport, baudrate: activeBaud, romBaudrate: 115200,
                 terminal: {
                     clean(){},
                     writeLine(data){
@@ -1068,8 +1298,12 @@ window.startFlash = async function() {
     }
 
     // Show confirmation dialog
+    const use2x15m = !$('partLayoutSelect') || $('partLayoutSelect').value === '2x15m';
+    const effBoard = (currentBinInspect && currentBinInspect.isPro && currentBinInspect.canPatchHwProf)
+        ? `PRO → ${getSelectedProBoard()}`
+        : (currentBinInspect ? currentBinInspect.board : '?');
     $('confirmDeviceId').textContent = newId;
-    $('confirmDetails').textContent = `File: ${$('infoFile').textContent} (${(firmwareBuffer.length/1024).toFixed(1)} KB) | Mạch .bin: ${currentBinInspect ? currentBinInspect.board : '?'} | Full flash`;
+    $('confirmDetails').textContent = `File: ${$('infoFile').textContent} (${(firmwareBuffer.length/1024).toFixed(1)} KB) | Mạch: ${effBoard} | Phân vùng: ${use2x15m ? '2×1.5 MB OTA' : '2×1.0 MB'} | ${getActiveFlashBaud()} baud`;
     $('confirmDialog').style.display = 'flex';
 };
 
@@ -1081,28 +1315,27 @@ window.confirmFlash = async function() {
     localStorage.setItem('last_device_id', newId);
     saveHistory(newId);
     
-    // Patch binary
-    const patchedBuffer = new Uint8Array(firmwareBuffer); // clone
-    if (originalDeviceId && originalDeviceId !== newId) {
-        log('info', `✏️ Patching Device ID: "${originalDeviceId}" → "${newId}"`);
-        if (!patchDeviceId(patchedBuffer, originalDeviceId, newId)) return;
-        await recalcChecksum(patchedBuffer, originalDeviceId, newId);
-    } else if (!originalDeviceId) {
-        log('warn', '⚠️ Device ID not found in binary — flashing without patching');
-    } else {
-        log('info', '🏷️ Device ID unchanged, no patching needed');
+    // Patch binary (Device ID + FW Pro HWPROF + Full XOR + SHA-256)
+    let patchedBuffer;
+    try {
+        patchedBuffer = await buildPatchedAppBuffer(newId);
+    } catch (pe) {
+        log('error', `❌ ${pe.message}`);
+        return;
     }
     
-    // Load static binaries
-    log('info', '📥 Loading bootloader, partition table, OTA data...');
+    // Load static binaries (supporting both 2x1.5MB OTA and legacy 2x1.0MB partition layouts!)
+    const use2x15m = !$('partLayoutSelect') || $('partLayoutSelect').value === '2x15m';
+    const ptUrl = use2x15m ? 'firmware/partition-table-2x15m.bin' : 'firmware/partition-table.bin';
+    log('info', `📥 Loading bootloader, ${use2x15m ? 'partition-table-2x15m (2×1.5MB)' : 'partition-table (2×1.0MB)'}, OTA data...`);
     let bootloader, partitionTable, otaData;
     try {
         [bootloader, partitionTable, otaData] = await Promise.all([
             loadStaticBin('firmware/bootloader.bin'),
-            loadStaticBin('firmware/partition-table.bin'),
+            loadStaticBin(ptUrl),
             loadStaticBin('firmware/ota_data_initial.bin'),
         ]);
-        log('success', `📦 Loaded: bootloader (${bootloader.length}B), partition (${partitionTable.length}B), ota_data (${otaData.length}B)`);
+        log('success', `📦 Loaded: bootloader (${bootloader.length}B), partition ${use2x15m ? '2×1.5MB' : '2×1.0MB'} (${partitionTable.length}B), ota_data (${otaData.length}B)`);
     } catch (e) {
         log('error', `❌ Failed to load static binaries: ${e.message}`);
         return;
@@ -1120,9 +1353,10 @@ window.confirmFlash = async function() {
             if (transport) { try { await transport.disconnect(); } catch(e){} transport = null; }
             const port = await selectPort();
             transport = new Transport(port, true);
-            log('info', '🔌 Connecting to ESP32...');
+            const activeBaud = getActiveFlashBaud();
+            log('info', `🔌 Connecting to ESP32 (${activeBaud} baud)...`);
             const loaderOptions = {
-                transport, baudrate: 460800, romBaudrate: 115200,
+                transport, baudrate: activeBaud, romBaudrate: 115200,
                 terminal: { clean(){}, writeLine(data){ log('info', data); }, write(data){} }
             };
             esploader = new ESPLoader(loaderOptions);
@@ -1386,6 +1620,33 @@ async function decryptFirmware(encData) {
 }
 
 // ===== Auto-load Catalog + Firmware từ server (encrypted) =====
+window.setCatalogFilter = function(mode) {
+    catalogFilterMode = mode || 'all';
+    const tabs = [
+        { id: 'catTabAll', m: 'all', actBg: 'var(--accent)', idleColor: 'var(--text)' },
+        { id: 'catTabPro', m: 'pro', actBg: '#4f46e5', idleColor: '#a5b4fc' },
+        { id: 'catTabLeg', m: 'legacy', actBg: '#16a34a', idleColor: '#86efac' }
+    ];
+    for (const t of tabs) {
+        const el = $(t.id);
+        if (!el) continue;
+        if (t.m === catalogFilterMode) {
+            el.style.background = t.actBg;
+            el.style.color = '#fff';
+            el.style.border = '1px solid transparent';
+        } else {
+            el.style.background = 'var(--bg)';
+            el.style.color = t.idleColor;
+            el.style.border = '1px solid var(--border)';
+        }
+    }
+    populateVersionDropdown();
+    const sel = $('versionSelect');
+    if (sel && sel.options.length > 0 && sel.value !== currentCatalogId) {
+        window.onSelectCatalogVersion(sel.value);
+    }
+};
+
 function populateVersionDropdown() {
     const sel = $('versionSelect');
     if (!sel) return;
@@ -1393,26 +1654,40 @@ function populateVersionDropdown() {
         sel.innerHTML = `<option value="__default__">📦 Bản mặc định (firmware/DaiVietIoT.bin.enc)</option><option value="__custom__" disabled>📁 File riêng từ máy tính</option>`;
         return;
     }
-    const latestBoards = catalogManifest.versions.filter(v => v.category === 'latest_by_board');
-    const historyVers = catalogManifest.versions.filter(v => v.category !== 'latest_by_board');
+    const allVers = catalogManifest.versions;
+    const proVers = allVers.filter(v => v.kind === 'pro' || v.category === 'pro_latest' || v.category === 'pro_history');
+    const latestBoards = allVers.filter(v => v.category === 'latest_by_board');
+    const historyVers = allVers.filter(v => v.category !== 'latest_by_board' && v.kind !== 'pro' && v.category !== 'pro_latest' && v.category !== 'pro_history');
+
     let html = '';
-    if (latestBoards.length) {
-        html += `<optgroup label="🛡️ Bản Mới Nhất 43.177 — Chuẩn Chân Từng Loại Mạch Gateway (${latestBoards.length} dòng mạch)">`;
+    if (catalogFilterMode !== 'legacy' && proVers.length) {
+        html += `<optgroup label="⚡ FW MỚI — DaiViet Gateway Pro (Đa Bo Mạch · Tự Vá Chân 9 Dòng Mạch · ${proVers.length} bản)">`;
+        for (const v of proVers) {
+            const star = v.recommended ? ' ★ MASTER' : '';
+            html += `<option value="${v.id}">⚡ [PRO ĐA MẠCH] ${v.version}${star} (#${v.versionNum}) — ${v.note}</option>`;
+        }
+        html += `</optgroup>`;
+    }
+    if (catalogFilterMode !== 'pro' && latestBoards.length) {
+        html += `<optgroup label="🛡️ FW CŨ MỚI NHẤT 43.177 — Chuẩn Chân Từng Loại Mạch Gateway (${latestBoards.length} dòng mạch)">`;
         for (const v of latestBoards) {
             html += `<option value="${v.id}">[${v.board}] ${v.version} (#${v.versionNum}) — ${v.note}</option>`;
         }
         html += `</optgroup>`;
     }
-    if (historyVers.length) {
-        html += `<optgroup label="🕰️ Các Phiên Bản FW Cũ Trong Lịch Sử Git (Rollback Mạch V4NEW2 — ${historyVers.length} bản)">`;
+    if (catalogFilterMode !== 'pro' && historyVers.length) {
+        html += `<optgroup label="🕰️ Kho Lịch Sử Các Phiên Bản FW Cũ (Rollback — ${historyVers.length} bản)">`;
         for (const v of historyVers) {
             const srvLbl = v.mqttServer === 'daiviet' ? ' · MQTT Đại Việt' : '';
             html += `<option value="${v.id}">[${v.date}] ${v.version} (NUM ${v.versionNum}${srvLbl}) — ${v.note}</option>`;
         }
         html += `</optgroup>`;
     }
-    html += `<optgroup label="📁 Tùy chọn khác"><option value="__default__">📦 File DaiVietIoT.bin.enc gốc trên repo</option><option value="__custom__" disabled>📁 File .bin riêng từ máy tính</option></optgroup>`;
+    html += `<optgroup label="📁 Tùy chọn khác"><option value="__default__">📦 File DaiVietIoT.bin.enc gốc trên repo</option><option value="__custom__" disabled>📁 File .bin riêng từ máy tính / điện thoại</option></optgroup>`;
     sel.innerHTML = html;
+    if (currentCatalogId && Array.from(sel.options).some(o => o.value === currentCatalogId)) {
+        sel.value = currentCatalogId;
+    }
 }
 
 async function loadFirmwareFromUrl(relUrl, displayFile, dateLabel, catEntry) {
@@ -1876,11 +2151,23 @@ async function detectDeviceBoardOnline(deviceId, verboseLog = false) {
 window.detectDeviceBoardOnline = detectDeviceBoardOnline;
 
 async function maybeAutoSwitchBoardFw(rec) {
-    if (!rec || !rec.boardInfo || !$('autoSwitchBoardFwCb')?.checked) return;
+    if (!rec || !rec.boardInfo) return;
+    // If FW Pro is currently loaded, auto-select the detected physical board in #proHwProfSelect!
+    if (currentBinInspect && currentBinInspect.isPro && currentBinInspect.canPatchHwProf) {
+        const bCode = rec.boardInfo.code;
+        if (bCode && !rec.boardInfo.blocked && bCode !== 'UNKNOWN' && bCode !== 'PRO_MULTI') {
+            if ($('proHwProfSelect') && Array.from($('proHwProfSelect').options).some(o => o.value === bCode)) {
+                $('proHwProfSelect').value = bCode;
+                window.onProHwProfChange();
+            }
+        }
+        return;
+    }
+    if (!$('autoSwitchBoardFwCb')?.checked) return;
     if (!catalogManifest || currentCatalogId === '__custom__') return;
     const compat = window.NavisFwCatalog.checkCompatibility(rec.boardInfo, currentBinInspect, catalogManifest);
     if (compat.status === 'mismatch' && compat.canAutoSwitch && compat.recommendedFwId) {
-        log('warn', `🛡️ Tự động chuyển FW sang [${compat.recommendedFwId}] để khớp chân với mạch ${rec.boardInfo.code} của ${rec.deviceId}!`);
+        log('warn', `🛡️ Tự động chuyển FW Cũ sang [${compat.recommendedFwId}] để khớp chân với mạch ${rec.boardInfo.code} của ${rec.deviceId}!`);
         await window.onSelectCatalogVersion(compat.recommendedFwId);
     }
 }
@@ -2236,24 +2523,30 @@ window.confirmOTA = async function() {
     otaShowResult('loading', `⏳ ${actionName} cho <strong>${deviceId}</strong>...`);
 
     try {
-        // Patch Device ID in firmware binary (same as Flash)
-        const patchedBuffer = new Uint8Array(bytes); // clone to avoid modifying original
-        if (originalDeviceId && originalDeviceId !== deviceId) {
-            otaShowProgress(true, 10, `Đang patch Device ID: ${originalDeviceId} → ${deviceId}...`);
-            log('info', `✏️ Patching Device ID: "${originalDeviceId}" → "${deviceId}"`);
-            if (!patchDeviceId(patchedBuffer, originalDeviceId, deviceId)) {
-                otaShowProgress(false);
-                const errMsg = `❌ Không patch được Device ID! ID mới "${deviceId}" (${deviceId.length} ký tự) dài hơn ID gốc trong file "${originalDeviceId}" (${originalDeviceId.length} ký tự).`;
-                log('error', errMsg);
-                otaShowResult('error', errMsg);
-                return;
-            }
-            await recalcChecksum(patchedBuffer, originalDeviceId, deviceId);
-            log('success', `✅ Đã patch Device ID thành công`);
-        } else if (!originalDeviceId) {
-            log('warn', '⚠️ Không tìm thấy Device ID gốc trong firmware — upload nguyên bản');
+        // Patch Device ID + FW Pro HWPROF + Full ESP32 XOR Checksum & SHA-256
+        let patchedBuffer;
+        if (!hasFile && firmwareBuffer) {
+            otaShowProgress(true, 10, `Đang patch Device ID & cấu hình chân cho ${deviceId}...`);
+            patchedBuffer = await buildPatchedAppBuffer(deviceId);
         } else {
-            log('info', '🏷️ Device ID giống gốc, không cần patch');
+            patchedBuffer = new Uint8Array(bytes);
+            if (originalDeviceId && originalDeviceId !== deviceId) {
+                otaShowProgress(true, 10, `Đang patch Device ID: ${originalDeviceId} → ${deviceId}...`);
+                log('info', `✏️ Patching Device ID: "${originalDeviceId}" → "${deviceId}"`);
+                if (!patchDeviceId(patchedBuffer, originalDeviceId, deviceId)) {
+                    otaShowProgress(false);
+                    const errMsg = `❌ Không patch được Device ID! ID mới "${deviceId}" (${deviceId.length} ký tự) dài hơn ID gốc trong file "${originalDeviceId}" (${originalDeviceId.length} ký tự).`;
+                    log('error', errMsg);
+                    otaShowResult('error', errMsg);
+                    return;
+                }
+            }
+            const insp = window.NavisFwCatalog ? window.NavisFwCatalog.inspectBinaryBuffer(patchedBuffer) : null;
+            if (insp && insp.isPro && insp.canPatchHwProf && window.NavisMobileSerial) {
+                window.NavisMobileSerial.patchHwProfInBinary(patchedBuffer, getSelectedProBoard());
+            }
+            await recalcChecksum(patchedBuffer);
+            log('success', `✅ Đã patch Device ID & Checksum thành công`);
         }
 
         // Encode patched buffer → base64
@@ -2575,23 +2868,92 @@ window.usbOpenLocalPortal = async function() {
     }
 };
 
-// Check if mobile or Web Serial is not supported
-const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || !('serial' in navigator);
-if (isMobileDevice) {
-    // Hide flasher, serial monitor, USB netcfg & QR print history cards on mobile/no-serial
-    const cardsToHide = ['flashedHistoryCard', 'flashMonitorCard', 'serialMonitorCard', 'usbNetConfigCard'];
-    cardsToHide.forEach(id => {
-        const el = $(id);
-        if (el) el.style.display = 'none';
-    });
-    // Update subtitle to be relevant for mobile
-    const subTitle = document.querySelector('.header p');
-    if (subTitle) subTitle.textContent = 'Cập nhật firmware từ xa (OTA) trực tiếp từ điện thoại';
+// ===== Smart Platform & Mobile Cable-Flashing Initialization (PC / Android OTG / iOS) =====
+function initMobileAndPlatformUI() {
+    const ms = window.NavisMobileSerial;
+    const caps = ms ? ms.capabilities : {
+        isAndroid: /Android/i.test(navigator.userAgent),
+        isIOS: /iPhone|iPad|iPod/i.test(navigator.userAgent),
+        hasNativeWebSerial: ('serial' in navigator),
+        hasWebUsb: ('usb' in navigator),
+        hasWebBle: ('bluetooth' in navigator),
+    };
+
+    // Tune default baudrate: 230400 on Android OTG, 115200 on WebBLE, 460800 on Desktop PC
+    if ($('flashBaudSelect')) {
+        if (!caps.hasNativeWebSerial && caps.hasWebUsb) {
+            $('flashBaudSelect').value = '230400';
+        } else if (!caps.hasNativeWebSerial && caps.hasWebBle) {
+            $('flashBaudSelect').value = '115200';
+        } else {
+            $('flashBaudSelect').value = '460800';
+        }
+    }
+
+    if (!caps.hasNativeWebSerial && (caps.hasWebUsb || caps.hasWebBle) && $('transportToggleWrap')) {
+        $('transportToggleWrap').style.display = 'flex';
+    }
+
+    if (caps.hasNativeWebSerial) {
+        $('platIcon').textContent = '💻';
+        $('platTitle').textContent = 'Chế độ Máy Tính (Web Serial API gốc — Chrome / Edge)';
+        $('platBadge').textContent = 'USB Direct';
+        $('platBadge').className = 'badge badge-ok';
+        $('platGuide').innerHTML = 'Hỗ trợ nạp trực tiếp mọi cáp <strong>CH340 / CH343 / CH9102 / CP2102 / FTDI / PL2303 / ESP32-S3</strong> cho cả <strong>FW Mới (50.285 PRO)</strong> &amp; <strong>FW Cũ (43.177)</strong>, đọc Serial Monitor &amp; cài IP Tĩnh qua USB.';
+        log('info', '🚀 Desktop WebSerial Mode: Sẵn sàng nạp cả FW Mới (PRO) & FW Cũ!');
+        return;
+    }
+
+    if (caps.hasWebUsb) {
+        $('platIcon').textContent = '🤖';
+        $('platTitle').textContent = 'Điện Thoại Android — Đã Bật Nạp Trực Tiếp Qua Cáp OTG (WebUSB)!';
+        $('platBadge').textContent = 'Android OTG Ready';
+        $('platBadge').className = 'badge badge-ok';
+        $('platGuide').innerHTML =
+            '✅ <strong>Quên đem laptop vẫn nạp trực tiếp Mạch Gateway Trắng 100%!</strong><br>' +
+            '1️⃣ Cắm đầu chuyển <strong>Type-C OTG</strong> vào điện thoại Android → nối cáp nạp <strong>CH340 / CP2102 / FTDI / PL2303 / Type-C</strong> vào mạch Gateway.<br>' +
+            '2️⃣ Chọn <strong>FW Mới (50.285 PRO)</strong> hoặc <strong>FW Cũ (43.177)</strong> + nhập Device ID (trống = tự đọc MAC <code>NM03-XXXX</code>) → bấm <strong>⚡ Flash Cáp Trực Tiếp</strong> và bấm <strong>OK</strong> trên hộp thoại xin quyền USB của Android!<br>' +
+            '3️⃣ Hỗ trợ đầy đủ cả <strong>Serial Monitor 115200</strong>, <strong>Đọc loại mạch từ USB</strong>, <strong>Ghi IP Tĩnh &amp; Wi-Fi qua USB</strong> và <strong>Tạo/In QR</strong> ngay trên điện thoại!';
+        if ($('driverDownloadHint')) $('driverDownloadHint').style.display = 'none';
+        log('success', '🤖 Android OTG WebUSB Mode: Đã mở khóa nạp cáp trực tiếp CH340/CP2102/FTDI/CDC trên điện thoại!');
+        return;
+    }
+
+    if (caps.hasWebBle) {
+        $('platIcon').textContent = '📶';
+        $('platTitle').textContent = 'iOS / Di Động (Bluefy WebBLE) — Đã Bật Nạp Qua Đầu Chuyển BLE-UART!';
+        $('platBadge').textContent = 'WebBLE Ready';
+        $('platBadge').className = 'badge badge-ok';
+        $('platGuide').innerHTML =
+            '✅ Phát hiện trình duyệt hỗ trợ <strong>Web Bluetooth</strong> (VD: <strong>Bluefy</strong> trên iPhone/iPad). Kết nối đầu chuyển <strong>Navis BLE-UART Flasher</strong> vào mạch Gateway trắng rồi bấm <strong>⚡ Flash Cáp Trực Tiếp</strong> (tốc độ an toàn <code>115200 baud</code>)!';
+        if ($('iosBridgeActions')) $('iosBridgeActions').style.display = 'flex';
+        log('success', '📶 iOS/Mobile WebBLE Mode: Sẵn sàng kết nối đầu chuyển BLE-UART!');
+        return;
+    }
+
+    // iPhone / iPad Safari (Apple blocks raw WebUSB/WebSerial for CH340/CP2102 in WebKit)
+    $('platIcon').textContent = '🍎';
+    $('platTitle').textContent = 'iPhone / iPad (iOS Safari) — Chế Độ Xuất File Mạch Trắng & Đầu Chuyển Cáp iPhone';
+    $('platBadge').textContent = 'iOS Bridge Mode';
+    $('platBadge').className = 'badge badge-warn';
+    $('platGuide').innerHTML =
+        'ℹ️ <strong>Lưu ý kỹ thuật Apple iOS:</strong> Hệ điều hành iOS khóa cứng driver USB-Serial (<code>CH340 / CP2102</code>) và Safari không có WebUSB. Để nạp <strong>Mạch Gateway Trắng</strong> bằng iPhone khi không mang máy tính, dùng ngay 1 trong 2 cách sau:<br>' +
+        '• <strong>Cách 1 (Nhanh nhất · 14 giây · Không cần cài App):</strong> Chọn FW Mới/Cũ + Dòng mạch + Device ID ở dưới → Bấm <strong>📦 1. Tải File Full Flash Mạch Trắng (0x0 .bin)</strong> → Cắm đầu chuyển <strong>Navis Pocket Bridge (ESP32-S3/C3 50k)</strong> vào cổng Type-C iPhone 15/16/17 (mở <code>http://192.168.7.1</code> qua dây cáp, vẫn giữ 4G!) hoặc nối Wi-Fi <code>Navis-Cable-Flasher</code> (<code>http://192.168.4.1</code> cho iPhone đời cũ) → chọn file vừa tải để nạp!<br>' +
+        '• <strong>Cách 2 (Qua BLE):</strong> Cài trình duyệt miễn phí <strong>Bluefy – Web BLE Browser</strong> trên App Store rồi mở lại trang GitHub này để nạp qua đầu BLE-UART.';
+    if ($('iosBridgeActions')) $('iosBridgeActions').style.display = 'flex';
+    // Disable only browser-direct serial buttons on pure Safari, while keeping Full 0x0 Export, QR Sheet & Remote OTA active!
+    if ($('flashBtn')) {
+        $('flashBtn').style.display = 'none';
+    }
+    if ($('usbProbeBoardBtn')) $('usbProbeBoardBtn').style.display = 'none';
+    if ($('serialMonitorCard')) $('serialMonitorCard').style.display = 'none';
+    if ($('usbNetConfigCard')) $('usbNetConfigCard').style.display = 'none';
+    log('info', '🍎 iOS Safari Mode: Sẵn sàng đóng gói file Full Flash 0x0 cho Mạch Trắng + Tạo QR + Bắn OTA!');
 }
 
+initMobileAndPlatformUI();
 autoLoadFirmware();
-log('info', isMobileDevice ? '📱 Mobile Mode: OTA Update ready' : '🚀 Desktop Mode: Flasher & OTA ready');
-log('info', '📋 Nhập Device ID (hoặc để trống = tự MAC) → Flash');
+log('info', '📋 Chọn FW Mới (50.285 PRO) hoặc FW Cũ (43.177) → Nhập Device ID (trống = tự MAC) → Nạp cáp / Tải Full .bin');
 </script>
 </div><!-- /appContent -->
 

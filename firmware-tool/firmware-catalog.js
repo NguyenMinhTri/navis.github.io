@@ -260,13 +260,28 @@
             explicitBoard = readCString(buffer, hbOff + 8, 16).trim().toUpperCase();
         }
 
-        // 2) Gateway Pro HWPROF:<CODE> marker ("50.xxx PRO" supports dynamic HWPROF!)
+        // 2) Gateway Pro HWPROF:<CODE> 15-byte marker ("50.xxx PRO" supports dynamic HWPROF!)
+        // Skip short literal "HWPROF:\0" from strncmp() and locate actual 15-byte slot "HWPROF:V4NEW2  "
         let isPro = false;
         let hwProf = '';
-        const hpOff = findAsciiInBytes(buffer, 'HWPROF:');
-        if (hpOff >= 0) {
-            hwProf = readCString(buffer, hpOff + 7, 16).trim().toUpperCase();
+        let hpSlotOff = -1;
+        let hpSearch = 0;
+        while (hpSearch <= buffer.length - 15) {
+            const p = findAsciiInBytes(buffer, 'HWPROF:', hpSearch);
+            if (p < 0 || p > buffer.length - 15) break;
             isPro = true;
+            let validSlot = true;
+            for (let k = 7; k < 15; k++) {
+                const c = buffer[p + k];
+                const ok = (c >= 0x30 && c <= 0x39) || (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A) || c === 0x20 || c === 0x2D || c === 0x5F;
+                if (!ok) { validSlot = false; break; }
+            }
+            if (validSlot) {
+                hpSlotOff = p;
+                hwProf = readCString(buffer, p + 7, 8).trim().toUpperCase();
+                break;
+            }
+            hpSearch = p + 7;
         }
 
         // 3) Scan ALL occurrences of version suffixes (skipping HWBOARD:/HWPROF: tags!)
@@ -327,7 +342,8 @@
             board,
             boardDef: getBoardDef(board),
             isPro,
-            canPatchHwProf: hpOff >= 0,
+            canPatchHwProf: hpSlotOff >= 0,
+            hwProfOffset: hpSlotOff,
             version,
             versionNum,
             mqttServer,
@@ -358,24 +374,23 @@
             return { status: 'unknown_bin', canAutoSwitch: false, recommendedFwId: null, message: 'Chưa nạp file .bin hợp lệ.' };
         }
 
-        // Gateway Pro universal binary has patchable HWPROF table -> compatible if HWPROF matches or is patched
+        // Gateway Pro universal binary has patchable HWPROF table -> auto-patches any of the 9 boards!
         if (binInspectInfo.isPro && binInspectInfo.canPatchHwProf) {
             if (deviceBoardInfo.code === 'UNKNOWN' || deviceBoardInfo.code === 'PRO_MULTI') {
                 return {
                     status: 'ok',
                     canAutoSwitch: false,
                     recommendedFwId: null,
-                    message: 'File FW PRO hỗ trợ đa bo mạch.',
+                    message: '⚡ File FW PRO Đa Mạch: Hỗ trợ chọn & tự vá chân cho cả 9 loại bo mạch Gateway ngay trên trình duyệt!',
                 };
             }
-            if (binInspectInfo.board === deviceBoardInfo.code) {
-                return {
-                    status: 'ok',
-                    canAutoSwitch: false,
-                    recommendedFwId: null,
-                    message: `Khớp 100% chân mạch ${deviceBoardInfo.code} (${deviceBoardInfo.pins}).`,
-                };
-            }
+            return {
+                status: 'ok',
+                canAutoSwitch: false,
+                recommendedFwId: null,
+                autoPatchHwProf: deviceBoardInfo.code,
+                message: `⚡ TƯƠNG THÍCH 100% (FW PRO ĐA MẠCH): Tự động vá chân HWPROF=${deviceBoardInfo.code} (${deviceBoardInfo.pins}) trước khi nạp!`,
+            };
         }
 
         if (deviceBoardInfo.code === 'UNKNOWN' || deviceBoardInfo.code === 'PRO_MULTI') {
