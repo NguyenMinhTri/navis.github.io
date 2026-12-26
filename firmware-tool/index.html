@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="badge" id="fwBadge">Loading...</span>
         </div>
         <div class="field" style="margin-bottom:12px;">
-            <label>Kho phiên bản (Bản 43.175 chuẩn chân cho 9 loại mạch + Lịch sử các bản FW cũ để Rollback)</label>
+            <label>Kho phiên bản (Bản 43.176 chuẩn chân cho 9 loại mạch + Lịch sử các bản FW cũ để Rollback)</label>
             <select id="versionSelect" onchange="onSelectCatalogVersion(this.value)">
                 <option value="__default__">⏳ Đang tải danh sách phiên bản cũ &amp; các dòng mạch...</option>
             </select>
@@ -950,7 +950,7 @@ window.startFlash = async function() {
             return;
         }
         if (compat.status === 'mismatch') {
-            if (compat.canAutoSwitch && confirm(`${compat.message}\n\n⚡ Nhấn OK để TỰ ĐỘNG CHUYỂN sang bản FW 43.175 chuẩn chân cho mạch [${detectedTargetDevice.boardInfo.code}] ngay bây giờ!`)) {
+            if (compat.canAutoSwitch && confirm(`${compat.message}\n\n⚡ Nhấn OK để TỰ ĐỘNG CHUYỂN sang bản FW 43.176 chuẩn chân cho mạch [${detectedTargetDevice.boardInfo.code}] ngay bây giờ!`)) {
                 await onSelectCatalogVersion(compat.recommendedFwId);
             } else if (!confirm(`⚠️ CẢNH BÁO NGUY HIỂM:\n${compat.message}\n\nBạn có CHẮC CHẮN vẫn muốn ép Flash bản không khớp chân này qua USB?`)) {
                 return;
@@ -1288,7 +1288,7 @@ function populateVersionDropdown() {
     const historyVers = catalogManifest.versions.filter(v => v.category !== 'latest_by_board');
     let html = '';
     if (latestBoards.length) {
-        html += `<optgroup label="🛡️ Bản Mới Nhất 43.175 — Chuẩn Chân Từng Loại Mạch Gateway (${latestBoards.length} dòng mạch)">`;
+        html += `<optgroup label="🛡️ Bản Mới Nhất 43.176 — Chuẩn Chân Từng Loại Mạch Gateway (${latestBoards.length} dòng mạch)">`;
         for (const v of latestBoards) {
             html += `<option value="${v.id}">[${v.board}] ${v.version} (#${v.versionNum}) — ${v.note}</option>`;
         }
@@ -1706,7 +1706,7 @@ function renderHardwareGuardBanner() {
         ? `<div style="margin-top:5px;color:#fde68a;font-size:11.5px;">💡 Thiết bị đang chạy <strong>${escapeQRLabel(d.fw || 'FW PRO')}</strong> — nếu hạ về FW cũ qua mạng, hãy bấm <strong>📡 Send OTA</strong> trực tiếp (không chỉ lưu JSON vì NUM FW cũ &lt; NUM PRO).</div>`
         : '';
     const switchBtn = (compat.status === 'mismatch' && compat.canAutoSwitch)
-        ? `<div style="margin-top:8px;"><button type="button" class="btn btn-green btn-sm" onclick="onSelectCatalogVersion('${compat.recommendedFwId}')">⚡ Tự chọn ngay bản FW 43.175 chuẩn chân cho mạch [${bInfo.code}]</button></div>`
+        ? `<div style="margin-top:8px;"><button type="button" class="btn btn-green btn-sm" onclick="onSelectCatalogVersion('${compat.recommendedFwId}')">⚡ Tự chọn ngay bản FW 43.176 chuẩn chân cho mạch [${bInfo.code}]</button></div>`
         : '';
 
     bn.innerHTML = `
@@ -2050,7 +2050,7 @@ window.confirmOTA = async function() {
                         `• Thiết bị đích "${verifyTargetId}" là: ${targetRec.boardInfo.title}\n` +
                         `  (${targetRec.boardInfo.pins})\n` +
                         `• File .bin đang chọn lại là mạch: ${activeInspect ? activeInspect.board : '?'}\n\n` +
-                        `⚡ Nhấn OK để TỰ ĐỘNG CHUYỂN sang bản FW 43.175 chuẩn chân cho mạch [${targetRec.boardInfo.code}] rồi tiếp tục gửi!`
+                        `⚡ Nhấn OK để TỰ ĐỘNG CHUYỂN sang bản FW 43.176 chuẩn chân cho mạch [${targetRec.boardInfo.code}] rồi tiếp tục gửi!`
                     );
                     if (autoFix) {
                         await window.onSelectCatalogVersion(compat.recommendedFwId);
