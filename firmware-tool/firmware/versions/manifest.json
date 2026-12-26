@@ -1,68 +1,203 @@
 {
   "generatedAt": "2026-12-26",
-  "defaultId": "fw_43_176_V4NEW2",
+  "defaultId": "fw_43_177_V4NEW2",
   "boards": {
     "V4NEW2": {
       "label": "V4NEW2 (Chuẩn LAN + 4G SIM 33/14/12)",
-      "defaultFwId": "fw_43_176_V4NEW2",
+      "defaultFwId": "fw_43_177_V4NEW2",
       "pins": "ETH(CLK17,23/18) · SIM(TX33/RX14/PW12) · RS485(TX16/RX4/DE5) · LED(2/13/15)"
     },
     "V4NEW1": {
       "label": "V4NEW1 (LAN + 4G SIM Đảo 14/33/12)",
-      "defaultFwId": "fw_43_176_V4NEW1",
+      "defaultFwId": "fw_43_177_V4NEW1",
       "pins": "ETH(CLK17,23/18) · SIM(TX14/RX33/PW12) · RS485(16/4/5)"
     },
     "V4OLD": {
       "label": "V4OLD (Wi-Fi + 4G SIM 12/13/18 · RS485 5/2/4)",
-      "defaultFwId": "fw_43_176_V4OLD",
+      "defaultFwId": "fw_43_177_V4OLD",
       "pins": "Wi-Fi + SIM(12/13/18) · RS485(5/2/4)"
     },
     "V3": {
       "label": "V3 (Ethernet + Wi-Fi · RS485 14/13/12 · Không 4G)",
-      "defaultFwId": "fw_43_176_V3",
+      "defaultFwId": "fw_43_177_V3",
       "pins": "ETH(CLK17) + Wi-Fi · RS485(14/13/12) · LED(16)"
     },
     "VCANO": {
       "label": "V-CANO (ETH Ext CLK0 + SIM 4/33/27 + RS485 17/16)",
-      "defaultFwId": "fw_43_176_VCANO",
+      "defaultFwId": "fw_43_177_VCANO",
       "pins": "ETH(Ext CLK0) · SIM(4/33/27) · RS485(17/16)"
     },
     "V4ZENO": {
       "label": "V4ZENO (ETH Ext CLK0 + SIM 26/27/25 + RS485 16/17)",
-      "defaultFwId": "fw_43_176_V4ZENO",
+      "defaultFwId": "fw_43_177_V4ZENO",
       "pins": "ETH(Ext CLK0) · SIM(26/27/25) · RS485(16/17)"
     },
     "VHITEK": {
       "label": "V-HITEK (ETH CLK17 + SIM 16/17/26 + RS485 2/15)",
-      "defaultFwId": "fw_43_176_VHITEK",
+      "defaultFwId": "fw_43_177_VHITEK",
       "pins": "ETH(CLK17) · SIM(16/17/26) · RS485(2/15)"
     },
     "V2": {
       "label": "V2 (Chỉ Wi-Fi · RS485 4/15/2 · LED 32/33/25)",
-      "defaultFwId": "fw_43_176_V2",
+      "defaultFwId": "fw_43_177_V2",
       "pins": "Chỉ Wi-Fi · RS485(4/15/2) · LED(32/33/25)"
     },
     "V1": {
       "label": "V1 (Chỉ Wi-Fi · RS485 4/5/16 · LED 12/14/27)",
-      "defaultFwId": "fw_43_176_V1",
+      "defaultFwId": "fw_43_177_V1",
       "pins": "Chỉ Wi-Fi · RS485(4/5/16) · LED(12/14/27)"
     }
   },
   "versions": [
+    {
+      "id": "fw_43_177_V4NEW2",
+      "file": "firmware/versions/fw_43_177_V4NEW2.bin.enc",
+      "version": "43.177 V4NEW2",
+      "versionNum": 177,
+      "board": "V4NEW2",
+      "category": "latest_by_board",
+      "mqttServer": "clearblade",
+      "date": "2026-12-26",
+      "sizeBytes": 1027216,
+      "sha256": "520f25fbd1fd0ab6",
+      "pins": "ETH(CLK17,23/18) · SIM(TX33/RX14/PW12) · RS485(TX16/RX4/DE5) · LED(2/13/15)",
+      "note": "Mạch chuẩn V4NEW2 (Cài IP Tĩnh /22 qua Web 192.168.4.1 [giữ 5.2s] + USB + Cloud, LAN>Wi-Fi>4G, DV-ATMO)",
+      "recommended": true
+    },
+    {
+      "id": "fw_43_177_V4NEW1",
+      "file": "firmware/versions/fw_43_177_V4NEW1.bin.enc",
+      "version": "43.177 V4NEW1",
+      "versionNum": 177,
+      "board": "V4NEW1",
+      "category": "latest_by_board",
+      "mqttServer": "clearblade",
+      "date": "2026-12-26",
+      "sizeBytes": 1027216,
+      "sha256": "01f00de10e9417f0",
+      "pins": "ETH(CLK17,23/18) · SIM(TX14/RX33/PW12 ĐẢO) · RS485(TX16/RX4/DE5) · LED(2/13/15)",
+      "note": "Mạch V4NEW1 đời đầu (Đảo SIM TX=14/RX=33, Web 192.168.4.1 + USB Static IP /22, LAN>Wi-Fi>4G, DV-ATMO)",
+      "recommended": true
+    },
+    {
+      "id": "fw_43_177_V4OLD",
+      "file": "firmware/versions/fw_43_177_V4OLD.bin.enc",
+      "version": "43.177 V4OLD",
+      "versionNum": 177,
+      "board": "V4OLD",
+      "category": "latest_by_board",
+      "mqttServer": "clearblade",
+      "date": "2026-12-26",
+      "sizeBytes": 1004400,
+      "sha256": "c5088bdfc252fbaf",
+      "pins": "Wi-Fi + SIM(TX12/RX13/PW18) · RS485(TX5/RX2/DE4) · Không LAN",
+      "note": "Mạch V4OLD thế hệ cũ (SIM 12/13/18, RS485 5/2/4, Web 192.168.4.1 + USB Wi-Fi Static IP /22, DV-ATMO)",
+      "recommended": true
+    },
+    {
+      "id": "fw_43_177_V3",
+      "file": "firmware/versions/fw_43_177_V3.bin.enc",
+      "version": "43.177 V3",
+      "versionNum": 177,
+      "board": "V3",
+      "category": "latest_by_board",
+      "mqttServer": "clearblade",
+      "date": "2026-12-26",
+      "sizeBytes": 999584,
+      "sha256": "601568f6c1ea35a1",
+      "pins": "ETH(CLK17,23/18) + Wi-Fi · RS485(TX14/RX13/DE12) · LED(16) · Không 4G",
+      "note": "Mạch V3 Ethernet + Wi-Fi (RS485 14/13/12, Web 192.168.4.1 + USB Static IP /22 khi tắt DHCP, DV-ATMO)",
+      "recommended": true
+    },
+    {
+      "id": "fw_43_177_V2",
+      "file": "firmware/versions/fw_43_177_V2.bin.enc",
+      "version": "43.177 V2",
+      "versionNum": 177,
+      "board": "V2",
+      "category": "latest_by_board",
+      "mqttServer": "clearblade",
+      "date": "2026-12-26",
+      "sizeBytes": 976672,
+      "sha256": "44f46c61c1ce75b8",
+      "pins": "Chỉ Wi-Fi · RS485(TX4/RX15/DE2) · LED(32/33/25) · Không LAN/4G",
+      "note": "Mạch V2 Wi-Fi (RS485 4/15/2, LED 32/33/25, Web 192.168.4.1 + USB Wi-Fi Static IP /22, DV-ATMO)",
+      "recommended": true
+    },
+    {
+      "id": "fw_43_177_V1",
+      "file": "firmware/versions/fw_43_177_V1.bin.enc",
+      "version": "43.177 V1",
+      "versionNum": 177,
+      "board": "V1",
+      "category": "latest_by_board",
+      "mqttServer": "clearblade",
+      "date": "2026-12-26",
+      "sizeBytes": 976656,
+      "sha256": "406b4a97d9c18e62",
+      "pins": "Chỉ Wi-Fi · RS485(TX4/RX5/DE16) · LED(12/14/27) · Không LAN/4G",
+      "note": "Mạch V1 Wi-Fi đời đầu (RS485 4/5/16, LED 12/14/27, Web 192.168.4.1 + USB Wi-Fi Static IP /22, DV-ATMO)",
+      "recommended": true
+    },
+    {
+      "id": "fw_43_177_VHITEK",
+      "file": "firmware/versions/fw_43_177_VHITEK.bin.enc",
+      "version": "43.177 V-HITEK",
+      "versionNum": 177,
+      "board": "VHITEK",
+      "category": "latest_by_board",
+      "mqttServer": "clearblade",
+      "date": "2026-12-26",
+      "sizeBytes": 1027200,
+      "sha256": "3f46ef41be04b5d8",
+      "pins": "ETH(CLK17,23/18) · SIM(TX16/RX17/PW26) · RS485(TX2/RX15 Auto) · LED(12/13/14)",
+      "note": "Mạch V-HITEK chuyên biệt (SIM 16/17/26, RS485 2/15, Web 192.168.4.1 + USB Static IP /22, DV-ATMO)",
+      "recommended": true
+    },
+    {
+      "id": "fw_43_177_VCANO",
+      "file": "firmware/versions/fw_43_177_VCANO.bin.enc",
+      "version": "43.177 V-CANO",
+      "versionNum": 177,
+      "board": "VCANO",
+      "category": "latest_by_board",
+      "mqttServer": "clearblade",
+      "date": "2026-12-26",
+      "sizeBytes": 1026112,
+      "sha256": "ec3a607b59cbf9b5",
+      "pins": "ETH(Ext CLK0,23/18) · SIM(TX4/RX33/PW27) · RS485(TX17/RX16 Auto) · LED(15/2)",
+      "note": "Mạch V-CANO (Xung LAN ngoài GPIO0, khóa nút GPIO0, cài IP Tĩnh /22 qua cáp USB hoặc Cloud, DV-ATMO)",
+      "recommended": true
+    },
+    {
+      "id": "fw_43_177_V4ZENO",
+      "file": "firmware/versions/fw_43_177_V4ZENO.bin.enc",
+      "version": "43.177 V4ZENO",
+      "versionNum": 177,
+      "board": "V4ZENO",
+      "category": "latest_by_board",
+      "mqttServer": "clearblade",
+      "date": "2026-12-26",
+      "sizeBytes": 1026112,
+      "sha256": "5314bd42e07760d2",
+      "pins": "ETH(Ext CLK0,23/18) · SIM(TX26/RX27/PW25) · RS485(TX16/RX17 Auto) · LED(12/5/13)",
+      "note": "Mạch V4ZENO (Xung LAN ngoài GPIO0, khóa nút GPIO0, cài IP Tĩnh /22 qua cáp USB hoặc Cloud, DV-ATMO)",
+      "recommended": true
+    },
     {
       "id": "fw_43_176_V4NEW2",
       "file": "firmware/versions/fw_43_176_V4NEW2.bin.enc",
       "version": "43.176 V4NEW2",
       "versionNum": 176,
       "board": "V4NEW2",
-      "category": "latest_by_board",
+      "category": "history",
       "mqttServer": "clearblade",
       "date": "2026-12-26",
       "sizeBytes": 1022944,
       "sha256": "08f09647519d6457",
       "pins": "ETH(CLK17,23/18) · SIM(TX33/RX14/PW12) · RS485(TX16/RX4/DE5) · LED(2/13/15)",
       "note": "Mạch chuẩn V4NEW2 (LAN>Wi-Fi>4G tự hồi phục, Static IP /22, Nút Config 3.2s mọi lúc, DV-ATMO)",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "fw_43_176_V4NEW1",
@@ -70,14 +205,14 @@
       "version": "43.176 V4NEW1",
       "versionNum": 176,
       "board": "V4NEW1",
-      "category": "latest_by_board",
+      "category": "history",
       "mqttServer": "clearblade",
       "date": "2026-12-26",
       "sizeBytes": 1022944,
       "sha256": "23ba2649a0e746f8",
       "pins": "ETH(CLK17,23/18) · SIM(TX14/RX33/PW12 ĐẢO) · RS485(TX16/RX4/DE5) · LED(2/13/15)",
       "note": "Mạch V4NEW1 đời đầu (Đảo chân SIM TX=14/RX=33, LAN>Wi-Fi>4G, Static IP /22, DV-ATMO)",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "fw_43_176_V4OLD",
@@ -85,14 +220,14 @@
       "version": "43.176 V4OLD",
       "versionNum": 176,
       "board": "V4OLD",
-      "category": "latest_by_board",
+      "category": "history",
       "mqttServer": "clearblade",
       "date": "2026-12-26",
       "sizeBytes": 999968,
       "sha256": "6fda1c6afb1bc0d2",
       "pins": "Wi-Fi + SIM(TX12/RX13/PW18) · RS485(TX5/RX2/DE4) · Không LAN",
       "note": "Mạch V4OLD thế hệ cũ (SIM 12/13/18, RS485 5/2/4, tắt RMII LAN, Static IP /22, DV-ATMO)",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "fw_43_176_V3",
@@ -100,14 +235,14 @@
       "version": "43.176 V3",
       "versionNum": 176,
       "board": "V3",
-      "category": "latest_by_board",
+      "category": "history",
       "mqttServer": "clearblade",
       "date": "2026-12-26",
       "sizeBytes": 995120,
       "sha256": "cb27723a9ef305e4",
       "pins": "ETH(CLK17,23/18) + Wi-Fi · RS485(TX14/RX13/DE12) · LED(16) · Không 4G",
       "note": "Mạch V3 Ethernet + Wi-Fi (RS485 14/13/12, tắt chân SIM chống đè GPIO12, Static IP /22, DV-ATMO)",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "fw_43_176_V2",
@@ -115,14 +250,14 @@
       "version": "43.176 V2",
       "versionNum": 176,
       "board": "V2",
-      "category": "latest_by_board",
+      "category": "history",
       "mqttServer": "clearblade",
       "date": "2026-12-26",
       "sizeBytes": 972336,
       "sha256": "478390f720bf4a77",
       "pins": "Chỉ Wi-Fi · RS485(TX4/RX15/DE2) · LED(32/33/25) · Không LAN/4G",
       "note": "Mạch V2 Wi-Fi (RS485 4/15/2, LED 32/33/25, tắt RMII LAN chống đè GPIO25, Static IP /22, DV-ATMO)",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "fw_43_176_V1",
@@ -130,14 +265,14 @@
       "version": "43.176 V1",
       "versionNum": 176,
       "board": "V1",
-      "category": "latest_by_board",
+      "category": "history",
       "mqttServer": "clearblade",
       "date": "2026-12-26",
       "sizeBytes": 972336,
       "sha256": "06d2213c9d7ced75",
       "pins": "Chỉ Wi-Fi · RS485(TX4/RX5/DE16) · LED(12/14/27) · Không LAN/4G",
       "note": "Mạch V1 Wi-Fi đời đầu (RS485 4/5/16, LED 12/14/27, tắt LAN/4G, Static IP /22, DV-ATMO)",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "fw_43_176_VHITEK",
@@ -145,14 +280,14 @@
       "version": "43.176 V-HITEK",
       "versionNum": 176,
       "board": "VHITEK",
-      "category": "latest_by_board",
+      "category": "history",
       "mqttServer": "clearblade",
       "date": "2026-12-26",
       "sizeBytes": 1022944,
       "sha256": "8ae7939582dfbc71",
       "pins": "ETH(CLK17,23/18) · SIM(TX16/RX17/PW26) · RS485(TX2/RX15 Auto) · LED(12/13/14)",
       "note": "Mạch V-HITEK chuyên biệt (SIM 16/17/26, RS485 2/15, LAN>Wi-Fi>4G, Static IP /22, DV-ATMO)",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "fw_43_176_VCANO",
@@ -160,14 +295,14 @@
       "version": "43.176 V-CANO",
       "versionNum": 176,
       "board": "VCANO",
-      "category": "latest_by_board",
+      "category": "history",
       "mqttServer": "clearblade",
       "date": "2026-12-26",
       "sizeBytes": 1022160,
       "sha256": "13a23f68c2a18693",
       "pins": "ETH(Ext CLK0,23/18) · SIM(TX4/RX33/PW27) · RS485(TX17/RX16 Auto) · LED(15/2)",
       "note": "Mạch V-CANO (Xung LAN ngoài GPIO0, khóa nút GPIO0, RS485 17/16, SIM 4/33/27, Static IP /22)",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "fw_43_176_V4ZENO",
@@ -175,14 +310,14 @@
       "version": "43.176 V4ZENO",
       "versionNum": 176,
       "board": "V4ZENO",
-      "category": "latest_by_board",
+      "category": "history",
       "mqttServer": "clearblade",
       "date": "2026-12-26",
       "sizeBytes": 1022160,
       "sha256": "ec261519f6aff2c2",
       "pins": "ETH(Ext CLK0,23/18) · SIM(TX26/RX27/PW25) · RS485(TX16/RX17 Auto) · LED(12/5/13)",
       "note": "Mạch V4ZENO (Xung LAN ngoài GPIO0, khóa nút GPIO0, SIM 26/27/25, RS485 16/17, Static IP /22)",
-      "recommended": true
+      "recommended": false
     },
     {
       "id": "fw_43_175_V4NEW2",
