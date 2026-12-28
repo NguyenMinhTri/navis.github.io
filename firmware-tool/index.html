@@ -405,9 +405,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 ⏏ Ngắt kết nối
             </button>
         </div>
-        <div id="manualBootHint" style="margin-top:10px;padding:9px 12px;border-radius:8px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.28);font-size:12px;color:#fde68a;line-height:1.5;">
-            💡 <strong>Mẹo nạp Mạch Gateway Trắng dùng cáp 4 dây (chân P2 / J1 không nối DTR/RTS):</strong><br>
-            1️⃣ Cắm cáp <code>GND · TX · RX · 5V(3V3)</code> (nhớ chéo TX↔RX) &nbsp;→&nbsp; 2️⃣ Đè giữ nút <strong>BUTTON (IO0)</strong> trên mạch, bấm nhả nút <strong>RESET</strong> 1 cái rồi thả <strong>BUTTON</strong> &nbsp;→&nbsp; 3️⃣ Bấm <strong>⚡ Flash Cáp Trực Tiếp</strong>!
+        <details id="wiringVisualBox" open style="margin-top:12px;border-radius:10px;background:rgba(15,23,42,.75);border:1px solid rgba(56,189,248,.38);padding:11px 13px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#38bdf8;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none;">
+                <span>🔌 Sơ Đồ Cắm Dây Nạp Thực Tế Mạch NM03 (RXD · TXD · GND — Cắm Thẳng Không Đảo Dây)</span>
+                <span style="font-size:11px;font-weight:600;color:#94a3b8;">🔍 Bấm vào ảnh để phóng to</span>
+            </summary>
+            <div style="margin-top:10px;">
+                <div onclick="document.getElementById('wiringLightbox').style.display='flex'" style="cursor:zoom-in;border-radius:10px;overflow:hidden;border:1px solid #334155;background:#0b1120;">
+                    <img src="firmware/nm03_flash_wiring_guide.jpg" alt="Sơ đồ cắm dây nạp thực tế mạch Gateway Navis NM03" style="width:100%;height:auto;display:block;">
+                </div>
+                <div style="margin-top:9px;padding:9px 11px;border-radius:8px;background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.35);font-size:12px;color:#d1fae5;line-height:1.55;">
+                    ✔ <strong>Cắm thẳng đúng tên trên Header 3 chân J1 (Trái → Phải: <code>RXD · TXD · GND</code>):</strong> Dây <code>RXD</code> cáp USB cắm vào <code>RXD</code>, dây <code>TXD</code> cắm vào <code>TXD</code>, dây <code>GND</code> cắm vào <code>GND</code> <em>(mạch đã đảo sẵn bên trong — <strong>KHÔNG đảo chéo dây</strong>)</em> + cấp nguồn <strong><code>12–24VDC</code></strong> ở domino 2 chân cạnh cổng LAN.<br>
+                    ⚡ <strong>4 bước vào chế độ nạp:</strong> 1️⃣ Cắm cáp &amp; cấp nguồn 12–24V &nbsp;→&nbsp; 2️⃣ Nhấn giữ <strong>đồng thời cả 2 nút</strong> <code>CONFIG (Trái)</code> + <code>RESET (Phải)</code> &nbsp;→&nbsp; 3️⃣ Thả nút <code>RESET</code> ra trước <em>(vẫn giữ CONFIG)</em> &nbsp;→&nbsp; 4️⃣ Sau 0.5s thả <code>CONFIG</code> rồi bấm <strong>⚡ Flash Cáp Trực Tiếp</strong> <em>(nạp xong 100% bấm <code>RESET</code> 1 cái để mạch chạy)</em>.
+                </div>
+            </div>
+        </details>
+        <div id="wiringLightbox" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.92);align-items:center;justify-content:center;padding:12px;cursor:zoom-out;backdrop-filter:blur(4px);">
+            <div style="position:relative;max-width:1380px;width:100%;max-height:95vh;display:flex;flex-direction:column;align-items:center;">
+                <div style="align-self:flex-end;margin-bottom:6px;padding:5px 12px;border-radius:999px;background:#1e293b;border:1px solid #475569;color:#f8fafc;font-size:12px;font-weight:600;">✕ Đóng ảnh phóng to</div>
+                <img src="firmware/nm03_flash_wiring_guide.jpg" alt="Sơ đồ cắm dây nạp mạch NM03 phóng to" style="max-width:100%;max-height:88vh;object-fit:contain;border-radius:12px;border:1.5px solid #38bdf8;box-shadow:0 20px 50px rgba(0,0,0,.7);">
+            </div>
         </div>
         <div class="progress-bar" id="progressBar" style="display:none;">
             <div class="progress-fill" id="progressFill"></div>

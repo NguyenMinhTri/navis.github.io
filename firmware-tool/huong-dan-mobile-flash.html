@@ -13,7 +13,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 16px; }
-.wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 .hero { background: linear-gradient(135deg, #172554, #1e1b4b); border: 1px solid #3730a3; border-radius: 14px; padding: 22px; }
 .hero h1 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 6px; }
 .hero p { font-size: 13.5px; color: #c7d2fe; }
@@ -30,6 +30,11 @@ th { background: var(--bg3); color: #cbd5e1; font-weight: 600; }
 .warn { background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.38); color: #fde68a; padding: 11px 14px; border-radius: 10px; font-size: 13px; margin-top: 10px; }
 .back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; margin-top: 12px; }
 .table-wrap { overflow-x: auto; }
+.wiring-img-box { margin: 10px 0 14px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(56,189,248,.4); background: #090e1a; cursor: zoom-in; }
+.wiring-img-box img { width: 100%; height: auto; display: block; }
+.wiring-caption { padding: 7px 12px; font-size: 12px; color: #94a3b8; background: rgba(15,23,42,.9); display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); }
+#zoomModal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(2,6,23,.93); align-items: center; justify-content: center; padding: 12px; cursor: zoom-out; }
+#zoomModal img { max-width: 100%; max-height: 90vh; object-fit: contain; border-radius: 12px; border: 1.5px solid var(--cyan); }
 </style>
 </head>
 <body>
@@ -65,7 +70,7 @@ th { background: var(--bg3); color: #cbd5e1; font-weight: 600; }
           <tr>
             <td><strong>Chip cáp hỗ trợ</strong></td>
             <td><code>CH340/341</code>, <code>CH343/CH9102</code>, <code>CP2102/2104</code>, <code>FTDI</code>, <code>PL2303</code>, <code>ESP32-S3 Type-C</code></td>
-            <td>Đầu chuyển <code>ESP32-S3 / ESP32-C3</code> hàn sẵn 4–6 dây cắm vào header mạch Gateway</td>
+            <td>Đầu chuyển <code>ESP32-S3 / ESP32-C3</code> hàn sẵn dây cắm vào Header <code>J1</code> mạch Gateway</td>
           </tr>
           <tr>
             <td><strong>Đọc MAC, Serial Monitor &amp; Cài IP Tĩnh USB</strong></td>
@@ -79,10 +84,17 @@ th { background: var(--bg3); color: #cbd5e1; font-weight: 600; }
 
   <div class="card">
     <h2>2️⃣ Quy Trình Nạp Bằng Điện Thoại ANDROID + Đầu OTG (25 Giây)</h2>
+    <div class="wiring-img-box" onclick="document.getElementById('zoomModal').style.display='flex'">
+      <img src="firmware/nm03_flash_wiring_guide.jpg" alt="Sơ đồ cắm dây nạp thực tế mạch Gateway Navis NM03">
+      <div class="wiring-caption">
+        <span>🔌 Sơ đồ cắm thẳng 3 dây <strong>RXD · TXD · GND</strong> trên Header J1 mạch NM03 + nguồn <strong>12–24VDC</strong></span>
+        <span style="color:#38bdf8;font-weight:600;">🔍 Bấm để phóng to</span>
+      </div>
+    </div>
     <ol>
-      <li><strong>Đấu dây cáp USB-TTL vào mạch Gateway trắng (chân P2 / J1):</strong>
-        <code>GND ↔ GND</code> · <code>TX cáp ↔ RX0 mạch (GPIO3)</code> · <code>RX cáp ↔ TX0 mạch (GPIO1)</code> · <code>5V ↔ 5V</code> (hoặc <code>3V3 ↔ 3V3</code>). Cắm cáp vào điện thoại Android qua đầu <strong>Type-C OTG</strong>.</li>
-      <li><strong>Vào chế độ nạp (nếu dùng cáp 4 dây không nối chân DTR/RTS):</strong> Đè giữ nút <strong><code>BUTTON (IO0)</code></strong> trên mạch → bấm nhả nút <strong><code>RESET</code></strong> 1 cái → thả nút <strong><code>BUTTON</code></strong>. <em>(Mạch NM04 Type-C hoặc cáp 6 dây tự kích không cần bấm).</em></li>
+      <li><strong>Cắm thẳng 3 dây cáp USB-UART vào Header <code>J1</code> mạch <code>NM03</code> (Trái → Phải: <code>[ RXD | TXD | GND ]</code>):</strong>
+        <code>RXD cáp → RXD (Chân 1 trái)</code> · <code>TXD cáp → TXD (Chân 2 giữa)</code> · <code>GND cáp → GND (Chân 3 phải)</code> <em>(mạch NM03 đã đảo sẵn đường mạch đồng bên trong — <strong>cắm thẳng đúng tên, KHÔNG đảo chéo dây!</strong>)</em>. Cấp nguồn <strong><code>12–24VDC</code></strong> vào domino 2 chân góc dưới cạnh cổng LAN, rồi cắm cáp USB vào ĐT Android qua đầu <strong>Type-C OTG</strong>.</li>
+      <li><strong>Thao tác 2 nút nhấn vào chế độ nạp (<code>Download Mode</code>):</strong> Trên đầu mạch cạnh khe Nano SIM có 2 nút đen (Trái = <code>CONFIG / IO0</code>, Phải = <code>RESET / EN</code>): <strong>Nhấn đè giữ đồng thời cả 2 nút <code>CONFIG + RESET</code></strong> → <strong>thả nút <code>RESET (Phải)</code> ra trước</strong> <em>(vẫn giữ CONFIG)</em> → sau <code>0.5s</code> <strong>thả nốt nút <code>CONFIG (Trái)</code></strong>. <em>(Mạch NM04 Type-C tự kích không cần bấm).</em></li>
       <li><strong>Chọn Firmware trên Chrome Android:</strong>
         <ul>
           <li><strong>FW Mới (Khuyên dùng):</strong> Bấm lọc <code>⚡ FW Mới (50.xxx PRO)</code> → chọn <code>50.285 PRO ★ MASTER</code> → chọn đúng <strong>1 trong 9 dòng bo mạch</strong> ở ô bên dưới để trang web tự vá chân <code>HWPROF</code>.</li>
@@ -90,21 +102,25 @@ th { background: var(--bg3); color: #cbd5e1; font-weight: 600; }
         </ul>
       </li>
       <li><strong>Nhập Device ID</strong> (hoặc để trống để tự đọc địa chỉ MAC gốc <code>NM03-XXXX</code>), giữ phân vùng <strong><code>🧩 2×1.5 MB OTA</code></strong> và tốc độ <strong><code>230400 baud</code></strong>.</li>
-      <li>Bấm <strong><code>⚡ Flash Cáp Trực Tiếp</code></strong> → Bấm <strong>OK</strong> cho phép Chrome truy cập USB → Đợi <code>100%</code> rồi bấm nút <code>RESET</code> trên mạch để chạy!</li>
+      <li>Bấm <strong><code>⚡ Flash Cáp Trực Tiếp</code></strong> → Bấm <strong>OK</strong> cho phép Chrome truy cập USB → Đợi <code>100%</code> rồi bấm nút <code>RESET</code> trên mạch 1 cái để chạy code mới!</li>
     </ol>
     <div class="tip">💡 <strong>Mẹo trên máy Oppo / Vivo / Realme:</strong> Nếu cắm đầu OTG chưa thấy đèn cáp sáng, vào <em>Cài đặt → Kết nối OTG (OTG Connection)</em> gạt <strong>Bật</strong>. Máy Samsung / Xiaomi / Pixel tự nhận ngay.</div>
   </div>
 
   <div class="card">
     <h2>3️⃣ Quy Trình Nạp Bằng iPHONE / iPAD (iOS Safari · Đầu Chuyển 50k)</h2>
-    <p>Để sẵn trong cặp 1 đầu chuyển <strong><code>Navis Pocket Bridge</code></strong> (mạch <code>ESP32-S3-Zero</code> hoặc <code>ESP32-C3 SuperMini</code> đã nạp <code>navis_pocket_flasher.ino</code>, nối 6 dây ra đầu cắm mạch Gateway: <code>5V, GND, TX→RX0, RX←TX0, IO5→IO0, IO6→EN</code>):</p>
+    <p>Để sẵn trong cặp 1 đầu chuyển <strong><code>Navis Pocket Bridge</code></strong> (mạch <code>ESP32-S3-Zero</code> hoặc <code>ESP32-C3 SuperMini</code> đã nạp <code>navis_pocket_flasher.ino</code>, cắm thẳng đúng tên vào Header <code>J1</code> mạch <code>NM03</code> y hệt cáp USB-UART: <code>RX đầu chuyển (IO18/IO20) → chân RXD (Trái J1)</code>, <code>TX đầu chuyển (IO17/IO21) → chân TXD (Giữa J1)</code>, <code>GND → GND (Phải J1)</code> + cấp nguồn <code>12–24VDC</code> cho mạch):</p>
     <ol style="margin-top:8px;">
       <li><strong>Bước 1 (Trên Safari 4G):</strong> Mở trang Flasher → chọn <strong>FW Mới 50.285 PRO</strong> (kèm dòng mạch) hoặc <strong>FW Cũ 43.177</strong> → nhập <strong>Device ID</strong> → bấm nút xanh <strong><code>📦 1. Tải File Full Flash Mạch Trắng (0x0 .bin)</code></strong> để lưu file gộp (~1.06 MB) vào mục <em>Tệp (Files)</em> trên iPhone.</li>
-      <li><strong>Bước 2 (Cắm vào mạch trắng):</strong> Cắm dây đầu chuyển vào mạch Gateway trắng, cấp nguồn 5V từ cổng Type-C iPhone 15/16/17 (hoặc nguồn tủ / sạc dự phòng) và kết nối Wi-Fi <strong><code>Navis-Cable-Flasher</code></strong> (mật khẩu <code>12345678</code>).</li>
-      <li><strong>Bước 3 (Bắn Flash 14 giây):</strong> Mở <strong><code>http://192.168.4.1</code></strong> trên Safari → chọn file <code>DaiViet_FULL_0x0_...bin</code> vừa tải → bấm <strong><code>⚡ Nạp Vào Mạch Gateway Ngay</code></strong> → 14 giây sau mạch trắng nạp xong cả Bootloader + Partition <code>2×1.5MB</code> + Firmware và tự khởi động!</li>
+      <li><strong>Bước 2 (Cắm vào mạch trắng):</strong> Cắm dây đầu chuyển vào Header <code>J1</code> mạch Gateway trắng, cấp nguồn <code>12–24VDC</code> cho mạch (đầu chuyển lấy nguồn 5V từ cổng Type-C iPhone 15/16/17 hoặc sạc dự phòng), bấm 2 nút <code>CONFIG + RESET</code> vào Download Mode và kết nối Wi-Fi <strong><code>Navis-Cable-Flasher</code></strong> (mật khẩu <code>12345678</code>).</li>
+      <li><strong>Bước 3 (Bắn Flash 14 giây):</strong> Mở <strong><code>http://192.168.4.1</code></strong> trên Safari → chọn file <code>DaiViet_FULL_0x0_...bin</code> vừa tải → bấm <strong><code>⚡ Nạp Vào Mạch Gateway Ngay</code></strong> → 14 giây sau mạch trắng nạp xong cả Bootloader + Partition <code>2×1.5MB</code> + Firmware!</li>
     </ol>
     <div class="warn">⚡ <strong>Cách phụ qua Bluetooth trên iPhone:</strong> Tải app trình duyệt miễn phí <strong>Bluefy – Web BLE Browser</strong> trên App Store → mở lại trang <code>navis.iotdaiviet.com/firmware-tool/</code> bên trong Bluefy để kết nối trực tiếp Bluetooth <code>Navis-BLE-Flasher</code>!</div>
   </div>
+</div>
+
+<div id="zoomModal" onclick="this.style.display='none'">
+  <img src="firmware/nm03_flash_wiring_guide.jpg" alt="Sơ đồ cắm dây nạp mạch NM03 phóng to">
 </div>
 </body>
 </html>
