@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-29",
   "defaultId": "fw_43_177_V4NEW2",
   "boards": {
     "V4NEW2": {
@@ -50,20 +50,52 @@
   },
   "versions": [
     {
+      "id": "fw_50_297_PRO_MASTER",
+      "file": "firmware/versions/fw_50_297_PRO_MASTER.bin.enc",
+      "version": "50.297 PRO",
+      "versionNum": 297,
+      "board": "PRO_MULTI",
+      "kind": "pro",
+      "category": "pro_latest",
+      "mqttServer": "mqtt-pro",
+      "date": "2026-12-29",
+      "sizeBytes": 1016528,
+      "sha256": "492d1827ce33f2c2",
+      "pins": "Đa mạch (Tự động vá chân HWPROF cho V4NEW2 / V3 / V-CANO / V4ZENO / V4NEW1 / V-HITEK / V4OLD / V2 / V1)",
+      "note": "Bản Master Mới Nhất 50.297 PRO (Chống về 0 & Báo động giả lúc OTA/4G->ETH, Retry thật khi MB_TIMEOUT, Live Stream Tag/Soi Bus Realtime, Nạp J1 0 nút nhấn 921600bps + Auto-Monitor, 9 chuẩn HWPROF)",
+      "recommended": true
+    },
+    {
+      "id": "fw_50_296_PRO_MASTER",
+      "file": "firmware/versions/fw_50_296_PRO_MASTER.bin.enc",
+      "version": "50.296 PRO",
+      "versionNum": 296,
+      "board": "PRO_MULTI",
+      "kind": "pro",
+      "category": "pro_history",
+      "mqttServer": "mqtt-pro",
+      "date": "2026-12-29",
+      "sizeBytes": 1014800,
+      "sha256": "e5a7df27c2d52ed1",
+      "pins": "Đa mạch (Tự động vá chân HWPROF cho V4NEW2 / V3 / V-CANO / V4ZENO / V4NEW1 / V-HITEK / V4OLD / V2 / V1)",
+      "note": "Bản Master Mới Nhất 50.296 PRO (Nạp nhanh J1 0 cần nhấn nút 921600bps + Tự mở Monitor, Chuẩn DeltaValue vi sai 0.0005/4 số lẻ, +17.8KB RAM BLE+SmartConfig+4G+Modbus, 9 chuẩn HWPROF)",
+      "recommended": false
+    },
+    {
       "id": "fw_50_285_PRO_MASTER",
       "file": "firmware/versions/fw_50_285_PRO_MASTER.bin.enc",
       "version": "50.285 PRO",
       "versionNum": 285,
       "board": "PRO_MULTI",
       "kind": "pro",
-      "category": "pro_latest",
+      "category": "pro_history",
       "mqttServer": "mqtt-pro",
       "date": "2026-12-26",
       "sizeBytes": 1028096,
       "sha256": "74d5f400285dd916",
       "pins": "Đa mạch (Tự động vá chân HWPROF cho V4NEW2 / V3 / V-CANO / V4ZENO / V4NEW1 / V-HITEK / V4OLD / V2 / V1)",
-      "note": "Bản Master Mới Nhất 50.285 PRO (Đa bo mạch 9 chuẩn HWPROF + DVGPIO1, MQTT-Pro + Shadow App cũ, Web 192.168.4.1, BLE 0-Pass, Mở rộng 2x1.5MB)",
-      "recommended": true
+      "note": "Bản 50.285 PRO (Đa bo mạch 9 chuẩn HWPROF + DVGPIO1, MQTT-Pro, Web 192.168.4.1, BLE 0-Pass, Mở rộng 2x1.5MB)",
+      "recommended": false
     },
     {
       "id": "fw_50_284_PRO_MASTER",
@@ -773,5 +805,5 @@
       "recommended": false
     }
   ],
-  "proDefaultId": "fw_50_285_PRO_MASTER"
+  "proDefaultId": "fw_50_297_PRO_MASTER"
 }

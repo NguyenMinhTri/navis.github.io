@@ -194,8 +194,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <div id="appContent" style="display:none;">
 <div class="header">
-    <h1>⚡ <span>Navis Firmware Flasher</span> <small style="font-size: 11px; font-weight: normal; color: var(--text2); background: var(--bg3); border: 1px solid var(--border); padding: 2px 8px; border-radius: 12px; margin-left: 10px; vertical-align: middle; display: inline-block;">Web v4.0 · PC + Android OTG + iOS · FW Mới &amp; Cũ</small></h1>
-    <p id="headerSubtitle">Nạp trực tiếp Mạch Gateway Trắng qua cáp USB / Android OTG / Đầu chuyển iPhone cho cả FW Mới (50.xxx PRO) &amp; FW Cũ (43.xxx)</p>
+    <h1>⚡ <span>Navis Firmware Flasher</span> <small style="font-size: 11px; font-weight: normal; color: var(--text2); background: var(--bg3); border: 1px solid var(--border); padding: 2px 8px; border-radius: 12px; margin-left: 10px; vertical-align: middle; display: inline-block;">Web v4.1 · J1 0-Nút Nhấn + Tự Mở Monitor · PC + Android OTG + iOS</small></h1>
+    <p id="headerSubtitle">Nạp trực tiếp qua Header J1 3 dây <strong>KHÔNG CẦN NHẤN NÚT</strong> (FW Pro 50.292+, tự mở Monitor) &amp; Nạp Mạch Trắng USB / Android OTG / iPhone cho FW Mới (50.296 PRO) &amp; FW Cũ (43.177)</p>
     <div style="margin-top:9px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
         <a href="huong-dan-mobile-flash.html" target="_blank" style="padding:6px 13px;border-radius:8px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.38);color:#38bdf8;text-decoration:none;font-size:12px;font-weight:600;">📖 HDSD Đấu Dây &amp; Nạp Mạch Trắng Bằng Điện Thoại (Android / iPhone)</a>
     </div>
@@ -242,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         </div>
         <div class="field" style="margin-bottom:12px;">
-            <label>Kho phiên bản trên GitHub (Đầy đủ FW Mới 50.285 PRO Đa Mạch + FW Cũ 43.177 chuẩn 9 mạch &amp; Lịch sử)</label>
+            <label>Kho phiên bản trên GitHub (Đầy đủ FW Mới 50.297 PRO Đa Mạch + FW Cũ 43.177 chuẩn 9 mạch &amp; Lịch sử)</label>
             <select id="versionSelect" onchange="onSelectCatalogVersion(this.value)">
                 <option value="__default__">⏳ Đang tải danh sách FW Mới &amp; FW Cũ...</option>
             </select>
@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="display:flex;gap:8px;">
                 <input type="text" id="deviceIdInput" placeholder="Để trống → NM03-AABBCCDDEEFF (hoặc nhập mã trạm VD: A-BIENTAN-1)" maxlength="23" autocomplete="off" onblur="this.value=this.value.trim()">
                 <button type="button" class="btn btn-sm" style="background:var(--bg3);color:var(--text);border:1px solid var(--border);white-space:nowrap;" onclick="detectDeviceBoardOnline($('deviceIdInput').value.trim(), true)" title="Dò loại bo mạch của thiết bị trên Cloud để chọn đúng bản FW chống sai chân">🔎 Dò loại mạch</button>
-                <button type="button" class="btn btn-sm" id="usbProbeBoardBtn" style="background:rgba(99,102,241,.16);color:var(--accent2);border:1px solid rgba(99,102,241,.38);white-space:nowrap;" onclick="probeBoardFromUsbSerial()" title="Đọc log khởi động qua cáp USB 2.5s để tự nhận diện Device ID & loại mạch hiện tại">🔌 Đọc từ USB</button>
+                <button type="button" class="btn btn-sm" id="usbProbeBoardBtn" style="background:rgba(99,102,241,.16);color:var(--accent2);border:1px solid rgba(99,102,241,.38);white-space:nowrap;" onclick="probeBoardFromUsbSerial()" title="Gửi DV_PING / DV_NETGET qua cáp USB 3 dây J1 (0 nhấn nút, 0 reset) để tự nhận diện Device ID & loại mạch">🔌 Đọc từ USB (0-Nút)</button>
             </div>
         </div>
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px;">
@@ -368,10 +368,10 @@ document.addEventListener('DOMContentLoaded', () => {
     <!-- Flash & Monitor -->
     <div class="card" id="flashMonitorCard">
         <div class="card-title" style="flex-wrap:wrap;">
-            ⚡ Nạp Cáp Mạch Gateway Trắng (USB / Android OTG) &amp; Xuất File .bin
-            <span class="badge badge-ok" id="flashCapBadge">Full Flash 0x1000..0x10000</span>
+            ⚡ Nạp Cáp Trực Tiếp (J1 0-Nút Nhấn / Mạch Trắng USB / Android OTG) &amp; Xuất File .bin
+            <span class="badge badge-ok" id="flashCapBadge">J1 0-Nút + Full Flash 0x1000..0x10000</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
             <div class="field" style="margin-bottom:0;">
                 <label>Bảng Phân Vùng Mạch Trắng (4MB Flash)</label>
                 <select id="partLayoutSelect" style="font-size:12.5px;padding:8px 10px;">
@@ -382,11 +382,22 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="field" style="margin-bottom:0;">
                 <label>Tốc Độ Nạp Cáp (Baudrate)</label>
                 <select id="flashBaudSelect" style="font-size:12.5px;padding:8px 10px;">
+                    <option value="921600">🚀 921600 baud (Turbo J1 0-Nút ~28s — PC CH340/CP2102)</option>
                     <option value="460800">⚡ 460800 baud (Nhanh — PC / Cáp ngắn tốt)</option>
                     <option value="230400">📱 230400 baud (Ổn định nhất cho ĐT Android OTG)</option>
                     <option value="115200">🛡️ 115200 baud (An toàn tuyệt đối / Cáp dài / BLE)</option>
                 </select>
             </div>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;padding:8px 11px;border-radius:8px;background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.25);">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;color:#86efac;">
+                <input type="checkbox" id="autoMonitorAfterFlashCb" checked style="width:15px;height:15px;accent-color:var(--green);cursor:pointer;">
+                📟 Tự mở Live Monitor &amp; kiểm tra <code>status</code> ngay sau khi Flash xong
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;color:#cbd5e1;" title="Mặc định để trống để tự nạp nhanh J1 0-cần-nhấn-nút trên mạch FW Pro 50.292+ (và tự động chuyển sang Full Flash khi gặp mạch trắng). Chỉ tích khi muốn cưỡng bức ghi đè lại Bootloader 0x1000.">
+                <input type="checkbox" id="forceFullBootloaderCb" style="width:15px;height:15px;accent-color:var(--orange);cursor:pointer;">
+                🧱 Ép nạp lại Bootloader Mạch Trắng (<code>0x1000</code> — cần giữ <code>CONFIG+RESET</code>)
+            </label>
         </div>
         <div class="btn-row">
             <button class="btn btn-green" id="flashBtn" onclick="startFlash()" disabled>
@@ -416,7 +427,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div style="margin-top:9px;padding:9px 11px;border-radius:8px;background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.35);font-size:12px;color:#d1fae5;line-height:1.55;">
                     ✔ <strong>Cắm thẳng đúng tên trên Header 3 chân J1 (Trái → Phải: <code>RXD · TXD · GND</code>):</strong> Dây <code>RXD</code> cáp USB cắm vào <code>RXD</code>, dây <code>TXD</code> cắm vào <code>TXD</code>, dây <code>GND</code> cắm vào <code>GND</code> <em>(mạch đã đảo sẵn bên trong — <strong>KHÔNG đảo chéo dây</strong>)</em> + cấp nguồn <strong><code>12–24VDC</code></strong> ở domino 2 chân cạnh cổng LAN.<br>
-                    ⚡ <strong>4 bước vào chế độ nạp:</strong> 1️⃣ Cắm cáp &amp; cấp nguồn 12–24V &nbsp;→&nbsp; 2️⃣ Nhấn giữ <strong>đồng thời cả 2 nút</strong> <code>CONFIG (Trái)</code> + <code>RESET (Phải)</code> &nbsp;→&nbsp; 3️⃣ Thả nút <code>RESET</code> ra trước <em>(vẫn giữ CONFIG)</em> &nbsp;→&nbsp; 4️⃣ Sau 0.5s thả <code>CONFIG</code> rồi bấm <strong>⚡ Flash Cáp Trực Tiếp</strong> <em>(nạp xong 100% bấm <code>RESET</code> 1 cái để mạch chạy)</em>.
+                    🚀 <strong>Mạch đang chạy FW Pro 50.292+ (KHÔNG CẦN NHẤN NÚT!):</strong> Giữ nguyên mạch đang chạy, bấm thẳng <strong>⚡ Flash Cáp Trực Tiếp</strong> → Tool tự gọi <code>DV_PING</code> nhận diện mã trạm &amp; loại mạch, nạp Turbo <code>921600 baud</code> (~28s), tự Reboot và <strong>tự mở Live Monitor</strong>!<br>
+                    🧱 <strong>Mạch Trắng Xuất Xưởng / FW Cũ 43.xxx (1 lần đầu tiên):</strong> 1️⃣ Cắm cáp &amp; cấp nguồn 12–24V &nbsp;→&nbsp; 2️⃣ Nhấn giữ <strong>đồng thời cả 2 nút</strong> <code>CONFIG (Trái)</code> + <code>RESET (Phải)</code> &nbsp;→&nbsp; 3️⃣ Thả nút <code>RESET</code> ra trước <em>(vẫn giữ CONFIG)</em> &nbsp;→&nbsp; 4️⃣ Sau 0.5s thả <code>CONFIG</code> rồi bấm <strong>⚡ Flash Cáp Trực Tiếp</strong> <em>(Tool tự động nạp đủ Bootloader + Partition 2×1.5MB + App, từ lần nạp sau trở đi sẽ 0 cần nhấn nút nữa!)</em>.
                 </div>
             </div>
         </details>
@@ -615,11 +627,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     <!-- Console -->
     <div class="card">
-        <div class="card-title" style="display:flex;align-items:center;">
-            📋 Console 
+        <div class="card-title" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+            📋 Console &amp; Live UART0 Monitor
             <div style="margin-left:auto;display:flex;gap:8px;">
                 <button class="btn btn-sm" style="background:var(--bg);color:var(--text2);border:1px solid var(--border);" onclick="saveConsoleToTxt()">💾 Save TXT</button>
                 <button class="btn btn-sm" style="background:var(--bg);color:var(--text2);border:1px solid var(--border);" onclick="clearConsole()">Clear</button>
+            </div>
+        </div>
+        <div id="uartQuickBar" style="margin-bottom:10px;display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;gap:6px;">
+                <input type="text" id="uartCmdInput" placeholder="Gửi lệnh UART0 tới mạch (Enter): status, tags, logs, DV_PING, prov3, prov5, prov0, reboot..." autocomplete="off"
+                    style="flex:1;padding:7px 11px;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);font-size:12.5px;font-family:monospace;"
+                    onkeydown="if(event.key==='Enter')sendMonitorCommand()">
+                <button type="button" class="btn btn-accent btn-sm" onclick="sendMonitorCommand()">📨 Gửi UART</button>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                <span style="font-size:11px;color:var(--text2);">Lệnh nhanh:</span>
+                <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:11px;background:var(--bg3);color:#86efac;border:1px solid var(--border);font-family:monospace;" onclick="sendMonitorQuick('DV_PING')">🏓 DV_PING</button>
+                <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:11px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-family:monospace;" onclick="sendMonitorQuick('status')">📊 status</button>
+                <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:11px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-family:monospace;" onclick="sendMonitorQuick('tags')">🏷️ tags</button>
+                <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:11px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-family:monospace;" onclick="sendMonitorQuick('logs')">📜 logs</button>
+                <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:11px;background:rgba(56,189,248,.14);color:#38bdf8;border:1px solid rgba(56,189,248,.35);font-family:monospace;" onclick="sendMonitorQuick('prov3')" title="Kích hoạt từ xa nút Config 3s (BLE 0-Pass + Wi-Fi AP 192.168.4.1)">📶 BLE+AP (prov3)</button>
+                <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:11px;background:rgba(168,85,247,.14);color:#c084fc;border:1px solid rgba(168,85,247,.35);font-family:monospace;" onclick="sendMonitorQuick('prov5')" title="Kích hoạt từ xa nút Config 5s (BLE + SmartConfig)">📡 SmartCfg (prov5)</button>
+                <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:11px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);font-family:monospace;" onclick="sendMonitorQuick('prov0')">⏹ prov0</button>
+                <button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:11px;background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.3);font-family:monospace;" onclick="sendMonitorQuick('reboot')">🔄 reboot</button>
             </div>
         </div>
         <div class="console" id="console"></div>
@@ -1230,37 +1261,357 @@ async function loadStaticBin(url) {
     return new Uint8Array(await resp.arrayBuffer());
 }
 
+// ===== Buttonless J1 UART0 Turbo Flash Engine (0-Button Press + Auto-Fallback Full Flash) =====
+const UART0_MAGIC_0 = 0xD5;
+const UART0_MAGIC_1 = 0xAA;
+const UART0_CHUNK_SIZE = 2048;
+const CRC32_TAB = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+    }
+    return t;
+})();
+function crc32Range(buf, start, end) {
+    let c = 0xFFFFFFFF;
+    for (let i = start; i < end; i++) c = CRC32_TAB[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+}
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+
+let pendingSelectedPort = null;
+let pendingButtonlessPort = null;
+let pendingButtonlessProbe = null;
+
+function normUsbHwCode(raw) {
+    const s = String(raw || '').trim().toUpperCase().replace(/-/g, '');
+    const valid = ['V4NEW2', 'V4NEW1', 'V4OLD', 'V3', 'VCANO', 'V4ZENO', 'VHITEK', 'V2', 'V1'];
+    if (valid.includes(s)) return s;
+    if (s === 'V4NEW') return 'V4NEW2';
+    return '';
+}
+
+async function openPortNoReset(port, baudRate) {
+    if (port.readable) {
+        try { await port.close(); } catch (_) {}
+        await sleepMs(60);
+    }
+    await port.open({ baudRate, bufferSize: 16384 });
+    try { await port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (_) {}
+}
+
+function attachUart0Pump(port) {
+    let rxBuf = '';
+    let closed = false;
+    let waiter = null;
+    const reader = port.readable.getReader();
+    const dec = new TextDecoder();
+    const pumpDone = (async () => {
+        try {
+            while (!closed) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                if (value && value.length) {
+                    rxBuf += dec.decode(value, { stream: true });
+                    if (rxBuf.length > 32768) rxBuf = rxBuf.slice(-16384);
+                    if (waiter) { const w = waiter; waiter = null; w(); }
+                }
+            }
+        } catch (_) {}
+    })();
+    return {
+        clear() { rxBuf = ''; },
+        async writeBytes(u8) {
+            const w = port.writable.getWriter();
+            try { await w.write(u8); } finally { w.releaseLock(); }
+        },
+        async writeText(str) {
+            await this.writeBytes(new TextEncoder().encode(str));
+        },
+        async readLine(timeoutMs) {
+            const end = performance.now() + timeoutMs;
+            while (performance.now() < end) {
+                const nl = rxBuf.indexOf('\n');
+                if (nl >= 0) {
+                    const line = rxBuf.slice(0, nl).replace(/\r/g, '').trim();
+                    rxBuf = rxBuf.slice(nl + 1);
+                    if (line) return line;
+                    continue;
+                }
+                const rem = end - performance.now();
+                if (rem <= 0) break;
+                await new Promise(res => {
+                    const t = setTimeout(() => { if (waiter === wake) waiter = null; res(); }, rem);
+                    function wake() { clearTimeout(t); res(); }
+                    waiter = wake;
+                });
+            }
+            return '';
+        },
+        async close() {
+            closed = true;
+            try { await reader.cancel(); } catch (_) {}
+            try { reader.releaseLock(); } catch (_) {}
+            await pumpDone;
+            try { await port.close(); } catch (_) {}
+        }
+    };
+}
+
+async function probeUart0RunningBoard(port) {
+    await openPortNoReset(port, 115200);
+    const pump = attachUart0Pump(port);
+    try {
+        for (let attempt = 0; attempt < 2; attempt++) {
+            pump.clear();
+            await pump.writeText('\r\nDV_PING\r\n');
+            const deadline = performance.now() + 420;
+            while (performance.now() < deadline) {
+                const ln = await pump.readLine(Math.max(40, deadline - performance.now()));
+                if (!ln) break;
+                const idx = ln.indexOf('DV_PONG:');
+                if (idx >= 0) {
+                    const parts = ln.slice(idx).split(':');
+                    const fwNum = (parts[3] || '').trim();
+                    return {
+                        canButtonless: true,
+                        devId: (parts[1] || '').trim(),
+                        hw: normUsbHwCode(parts[2] || '') || (parts[2] || '').trim(),
+                        fwNum,
+                        fwLabel: /^\d+$/.test(fwNum) ? `50.${fwNum} PRO` : (fwNum || '50.x PRO'),
+                        heap: parseInt(parts[4] || '0', 10) || 0,
+                    };
+                }
+            }
+        }
+        // Secondary 0-reset probe for Legacy FW 43.177+ via DV_NETGET
+        pump.clear();
+        await pump.writeText('\r\nDV_NETGET\r\n');
+        const deadline2 = performance.now() + 450;
+        while (performance.now() < deadline2) {
+            const ln = await pump.readLine(Math.max(40, deadline2 - performance.now()));
+            if (!ln) break;
+            const idx2 = ln.indexOf('DV_NETSTATE:');
+            if (idx2 >= 0) {
+                try {
+                    const j = JSON.parse(ln.slice(idx2 + 12));
+                    const hw = normUsbHwCode(j.board || j.hw || '') || '';
+                    return {
+                        canButtonless: false,
+                        devId: String(j.id || j.dev || '').trim(),
+                        hw,
+                        fwNum: String(j.fw || '43.177'),
+                        fwLabel: String(j.fw || '43.177'),
+                        heap: Number(j.heap || 0),
+                    };
+                } catch (_) {}
+            }
+        }
+        return null;
+    } finally {
+        await pump.close();
+    }
+}
+
+async function flashViaUart0Buttonless(port, appBytes, devId, wantBaud) {
+    const total = appBytes.length;
+    await openPortNoReset(port, 115200);
+    let pump = attachUart0Pump(port);
+    let effBaud = wantBaud || 921600;
+    try {
+        pump.clear();
+        await pump.writeText(`\r\nDV_UART_OTA_BEGIN:${total}:${effBaud}\r\n`);
+        let readyLine = '';
+        const rDead = performance.now() + 3200;
+        while (performance.now() < rDead) {
+            const ln = await pump.readLine(Math.max(50, rDead - performance.now()));
+            if (!ln) continue;
+            if (ln.includes('DV_OTA_READY:')) { readyLine = ln.slice(ln.indexOf('DV_OTA_READY:')); break; }
+            if (ln.includes('DV_OTA_ERR:')) throw new Error('ESP32 từ chối UART0 OTA: ' + ln);
+        }
+        if (!readyLine) throw new Error('Không nhận được DV_OTA_READY từ ESP32!');
+        const rp = readyLine.split(':');
+        if (rp.length >= 5) {
+            const nb = parseInt(rp[4], 10);
+            if (nb >= 115200) effBaud = nb;
+        }
+        if (effBaud !== 115200) {
+            await pump.close();
+            await sleepMs(45);
+            await openPortNoReset(port, effBaud);
+            pump = attachUart0Pump(port);
+        }
+        pump.clear();
+
+        log('info', `🚀 Đang nạp J1 KHÔNG CẦN NHẤN NÚT ${total.toLocaleString()} B (${(total / 1024).toFixed(1)} KB) cho "${devId}" @ ${effBaud} baud...`);
+        const t0 = performance.now();
+        let off = 0, seq = 0;
+        const totalChunks = Math.ceil(total / UART0_CHUNK_SIZE);
+        const frameBuf = new Uint8Array(6 + UART0_CHUNK_SIZE + 4);
+
+        while (off < total) {
+            const clen = Math.min(UART0_CHUNK_SIZE, total - off);
+            frameBuf[0] = UART0_MAGIC_0;
+            frameBuf[1] = UART0_MAGIC_1;
+            frameBuf[2] = seq & 0xFF;
+            frameBuf[3] = (seq >>> 8) & 0xFF;
+            frameBuf[4] = clen & 0xFF;
+            frameBuf[5] = (clen >>> 8) & 0xFF;
+            frameBuf.set(appBytes.subarray(off, off + clen), 6);
+            const crc = crc32Range(frameBuf, 2, 6 + clen);
+            const co = 6 + clen;
+            frameBuf[co]     = crc & 0xFF;
+            frameBuf[co + 1] = (crc >>> 8) & 0xFF;
+            frameBuf[co + 2] = (crc >>> 16) & 0xFF;
+            frameBuf[co + 3] = (crc >>> 24) & 0xFF;
+            const pkt = frameBuf.subarray(0, 10 + clen);
+
+            let acked = false;
+            for (let att = 0; att < 6; att++) {
+                await pump.writeBytes(pkt);
+                const resp = await pump.readLine(1500);
+                if (resp === `ACK:${seq}`) { acked = true; break; }
+                if (resp.startsWith('ERR:')) throw new Error('ESP32 báo lỗi ghi Flash: ' + resp);
+                await sleepMs(25);
+                pump.clear();
+            }
+            if (!acked) throw new Error(`Mất gói UART0 #${seq} tại offset ${off}!`);
+
+            off += clen;
+            seq++;
+            if ((seq & 15) === 0 || off >= total) {
+                const pct = Math.round((off / total) * 100);
+                const kbps = ((off / 1024) / Math.max(0.05, (performance.now() - t0) / 1000)).toFixed(1);
+                $('progressFill').style.width = `${pct}%`;
+                $('statusText').textContent = `🚀 Nạp 0-Nút ${devId}: ${pct}% (${seq}/${totalChunks} gói · ${kbps} KB/s)`;
+            }
+        }
+
+        // Send 10-byte EOF verification frame (len = 0) & wait for SHA-256 DONE:OK
+        const eof = new Uint8Array(10);
+        eof[0] = UART0_MAGIC_0; eof[1] = UART0_MAGIC_1;
+        eof[2] = seq & 0xFF;    eof[3] = (seq >>> 8) & 0xFF;
+        eof[4] = 0;             eof[5] = 0;
+        const ecrc = crc32Range(eof, 2, 6);
+        eof[6] = ecrc & 0xFF; eof[7] = (ecrc >>> 8) & 0xFF; eof[8] = (ecrc >>> 16) & 0xFF; eof[9] = (ecrc >>> 24) & 0xFF;
+        await pump.writeBytes(eof);
+
+        let doneOk = false;
+        const dDead = performance.now() + 4500;
+        while (performance.now() < dDead) {
+            const ln = await pump.readLine(Math.max(50, dDead - performance.now()));
+            if (!ln) continue;
+            if (ln.includes('DONE:OK')) { doneOk = true; break; }
+            if (ln.includes('ERR:')) throw new Error('Lỗi kiểm tra SHA-256 cuối gói: ' + ln);
+        }
+        if (!doneOk) throw new Error('Không nhận được xác nhận DONE:OK từ ESP32!');
+        const sec = ((performance.now() - t0) / 1000).toFixed(1);
+        $('progressFill').style.width = '100%';
+        log('success', `✅ NẠP J1 KHÔNG CẦN NHẤN NÚT THÀNH CÔNG 100% trong ${sec}s! ESP32 đang tự khởi động lại...`);
+    } finally {
+        await pump.close();
+    }
+}
+
+async function applyDetectedUsbProbeToUI(probe) {
+    if (!probe) return;
+    if (probe.devId && !probe.devId.startsWith('PLACEHOLDER_')) {
+        if (!$('deviceIdInput').value.trim()) {
+            $('deviceIdInput').value = probe.devId;
+            $('otaDeviceIdDisplay').textContent = probe.devId;
+            if (typeof updateQRPreview === 'function') updateQRPreview(probe.devId);
+        }
+    }
+    const devId = $('deviceIdInput').value.trim() || probe.devId || 'USB-GATEWAY';
+    if (window.NavisFwCatalog) {
+        const boardInfo = window.NavisFwCatalog.detectGatewayBoard({
+            deviceId: devId,
+            fw: probe.fwLabel,
+            raw: '',
+            hwProfile: probe.hw || '',
+        });
+        detectedTargetDevice = {
+            deviceId: devId,
+            online: true,
+            fw: `${probe.fwLabel} [USB J1]`,
+            raw: '',
+            boardInfo,
+        };
+        deviceBoardCache.set(devId, detectedTargetDevice);
+        await maybeAutoSwitchBoardFw(detectedTargetDevice);
+        renderHardwareGuardBanner();
+    }
+}
+
 window.startFlash = async function() {
     if (!firmwareBuffer) { log('error', 'Firmware chưa load!'); return; }
-    
+
     // Stop monitor first if running
     if (monitoring) {
-        log('info', '⏹ Stopping monitor for flash...');
+        log('info', '⏹ Đang dừng Monitor để chuyển sang nạp Firmware...');
         await stopMonitor();
     }
-    
+
+    pendingButtonlessPort = null;
+    pendingButtonlessProbe = null;
+    pendingSelectedPort = null;
+
+    const forceFull = !!($('forceFullBootloaderCb') && $('forceFullBootloaderCb').checked);
     let newId = $('deviceIdInput').value.trim();
-    
-    // Nếu chưa có ID → connect trước để đọc MAC
+
+    // Step 1: Select USB port & try 0-Button J1 UART0 Probe FIRST (unless forceFull checked)
+    let port = transport ? transport.device : null;
+    if (!port) {
+        try {
+            port = await selectPort();
+        } catch (e) {
+            log('error', `❌ Chưa chọn cổng USB: ${e.message}`);
+            return;
+        }
+    }
+    pendingSelectedPort = port;
+
+    if (!forceFull && !esploader) {
+        try {
+            log('info', '🔍 Đang kiểm tra mạch đang chạy qua J1 (DV_PING — 0 cần nhấn nút)...');
+            const probe = await probeUart0RunningBoard(port);
+            if (probe && probe.canButtonless) {
+                pendingButtonlessPort = port;
+                pendingButtonlessProbe = probe;
+                await applyDetectedUsbProbeToUI(probe);
+                newId = $('deviceIdInput').value.trim() || probe.devId;
+                log('success', `🚀 Phát hiện mạch đang chạy ${probe.fwLabel} (ID=${probe.devId}, Bo=${probe.hw || 'V4NEW2'}, Heap=${(probe.heap / 1024).toFixed(1)} KB) → Sẵn sàng NẠP NHANH 0-NÚT!`);
+            } else if (probe) {
+                await applyDetectedUsbProbeToUI(probe);
+                newId = $('deviceIdInput').value.trim();
+                log('info', `ℹ️ Mạch đang chạy FW cũ (${probe.fwLabel}) chưa có J1 OTA → Chuyển sang chế độ Full Flash (hãy giữ CONFIG+RESET vào Download Mode).`);
+            } else {
+                log('info', 'ℹ️ Không thấy phản hồi DV_PING (Mạch trắng hoặc đang ở Download Mode) → Sẽ nạp chế độ Full Flash Bootloader 0x1000.');
+            }
+        } catch (pe) {
+            log('warn', `⚠️ Bỏ qua dò DV_PING (${pe.message}), chuyển sang chế độ Bootloader.`);
+        }
+    }
+
+    // Step 2: If still no Device ID (e.g. Blank Board without DV_PONG), read MAC via ROM ESPLoader
     if (!newId) {
-        log('info', '🔌 Kết nối ESP32 để đọc MAC address...');
+        log('info', '🔌 Kết nối ESP32 ROM Bootloader để đọc MAC address...');
         try {
             if (!transport) {
-                const port = await selectPort();
                 transport = new Transport(port, true);
             }
             let detectedMac = null;
-            const activeBaud = getActiveFlashBaud();
+            const romLoaderBaud = Math.min(getActiveFlashBaud(), 460800);
             const loaderOptions = {
-                transport, baudrate: activeBaud, romBaudrate: 115200,
+                transport, baudrate: romLoaderBaud, romBaudrate: 115200,
                 terminal: {
                     clean(){},
                     writeLine(data){
                         log('info', data);
                         const m = String(data).match(/MAC:\s*([0-9a-fA-F:]{17})/i);
-                        if (m) {
-                            detectedMac = m[1];
-                        }
+                        if (m) detectedMac = m[1];
                     },
                     write(data){}
                 }
@@ -1269,13 +1620,12 @@ window.startFlash = async function() {
             const chip = await esploader.main();
             log('success', `✅ Connected: ${chip}`);
             $('disconnectBtn').style.display = 'inline-flex';
-            
-            // Đọc MAC address
+
             let mac = detectedMac;
             if (!mac && esploader.chip && typeof esploader.chip.readMac === 'function') {
                 try {
                     mac = await esploader.chip.readMac(esploader);
-                } catch(me) {
+                } catch (me) {
                     log('warn', `⚠️ chip.readMac: ${me.message}`);
                 }
             }
@@ -1284,21 +1634,26 @@ window.startFlash = async function() {
                 const macHex = mac.split(':').join('').toUpperCase();
                 newId = 'NM03-' + macHex;
                 $('deviceIdInput').value = newId;
+                $('otaDeviceIdDisplay').textContent = newId;
                 if (typeof updateQRPreview === 'function') updateQRPreview(newId);
                 log('success', `🏷️ MAC: ${mac} → Device ID: ${newId}`);
             } else {
                 newId = 'NM03-AUTO';
                 $('deviceIdInput').value = newId;
+                $('otaDeviceIdDisplay').textContent = newId;
                 if (typeof updateQRPreview === 'function') updateQRPreview(newId);
-                log('warn', `⚠️ Không đọc được MAC từ bootloader. Thiết bị sẽ tự nhận diện khi khởi động.`);
+                log('warn', '⚠️ Không đọc được MAC từ bootloader. Thiết bị sẽ tự nhận diện khi khởi động.');
             }
         } catch (e) {
-            log('error', `❌ Không thể đọc MAC: ${e.message}`);
+            log('error', `❌ Không thể kết nối ESP32 (nếu là mạch trắng/FW cũ hãy giữ CONFIG+RESET rồi thả RESET trước): ${e.message}`);
+            try { if (transport) await transport.disconnect(); } catch (_) {}
+            transport = null;
+            esploader = null;
             return;
         }
     }
-    
-    // Verify hardware board compatibility before USB Flash if Device ID was detected!
+
+    // Step 3: Verify hardware board compatibility before USB Flash!
     if (newId && detectedTargetDevice && detectedTargetDevice.deviceId === newId && window.NavisFwCatalog) {
         const compat = window.NavisFwCatalog.checkCompatibility(detectedTargetDevice.boardInfo, currentBinInspect, catalogManifest);
         if (compat.status === 'blocked') {
@@ -1319,19 +1674,26 @@ window.startFlash = async function() {
     const effBoard = (currentBinInspect && currentBinInspect.isPro && currentBinInspect.canPatchHwProf)
         ? `PRO → ${getSelectedProBoard()}`
         : (currentBinInspect ? currentBinInspect.board : '?');
+    const isButtonless = !!(pendingButtonlessPort && pendingButtonlessProbe && !forceFull);
+    const effBaud = isButtonless ? getActiveFlashBaud() : Math.min(getActiveFlashBaud(), 460800);
+    const modeLabel = isButtonless
+        ? `🚀 NẠP NHANH J1 (0 CẦN NHẤN NÚT · ${effBaud} baud)`
+        : `🧱 FULL FLASH (${use2x15m ? '2×1.5 MB OTA' : '2×1.0 MB'} · ${effBaud} baud)`;
     $('confirmDeviceId').textContent = newId;
-    $('confirmDetails').textContent = `File: ${$('infoFile').textContent} (${(firmwareBuffer.length/1024).toFixed(1)} KB) | Mạch: ${effBoard} | Phân vùng: ${use2x15m ? '2×1.5 MB OTA' : '2×1.0 MB'} | ${getActiveFlashBaud()} baud`;
+    $('confirmDetails').textContent = `${modeLabel} | File: ${$('infoFile').textContent} (${(firmwareBuffer.length / 1024).toFixed(1)} KB) | Mạch: ${effBoard}`;
     $('confirmDialog').style.display = 'flex';
 };
 
 window.confirmFlash = async function() {
     $('confirmDialog').style.display = 'none';
     const newId = $('deviceIdInput').value.trim();
-    
+    const forceFull = !!($('forceFullBootloaderCb') && $('forceFullBootloaderCb').checked);
+    const autoMon = !$('autoMonitorAfterFlashCb') || $('autoMonitorAfterFlashCb').checked;
+
     // Save to history
     localStorage.setItem('last_device_id', newId);
     saveHistory(newId);
-    
+
     // Patch binary (Device ID + FW Pro HWPROF + Full XOR + SHA-256)
     let patchedBuffer;
     try {
@@ -1340,8 +1702,60 @@ window.confirmFlash = async function() {
         log('error', `❌ ${pe.message}`);
         return;
     }
-    
-    // Load static binaries (supporting both 2x1.5MB OTA and legacy 2x1.0MB partition layouts!)
+
+    // ===== PATH A: Buttonless J1 UART0 Direct OTA Flash (0 Button Press!) =====
+    if (pendingButtonlessPort && pendingButtonlessProbe && !forceFull) {
+        const targetPort = pendingButtonlessPort;
+        pendingButtonlessPort = null;
+        pendingButtonlessProbe = null;
+        pendingSelectedPort = null;
+
+        $('flashBtn').disabled = true;
+        $('progressBar').style.display = 'block';
+        $('progressFill').style.width = '4%';
+        $('statusText').textContent = '🚀 Đang khởi tạo nạp nhanh J1 (0 cần nhấn nút)...';
+
+        try {
+            const wantBaud = getActiveFlashBaud();
+            try {
+                await flashViaUart0Buttonless(targetPort, patchedBuffer, newId, wantBaud);
+            } catch (firstErr) {
+                if (wantBaud > 460800) {
+                    log('warn', `⚠️ ${wantBaud} baud gặp nhiễu (${firstErr.message}) → Tự động hạ xuống 460800 baud nạp lại...`);
+                    await sleepMs(250);
+                    await flashViaUart0Buttonless(targetPort, patchedBuffer, newId, 460800);
+                } else {
+                    throw firstErr;
+                }
+            }
+
+            $('statusText').textContent = `✅ Nạp 0-Nút thành công! Device ID: ${newId}`;
+            updateQRPreview(newId);
+            addFlashedDevice(newId);
+
+            if ($('autoIncrementCb').checked) {
+                const nextId = incrementDeviceId(newId);
+                $('deviceIdInput').value = nextId;
+                localStorage.setItem('last_device_id', nextId);
+                log('info', `➡️ Auto-increment: ${newId} → ${nextId}`);
+            }
+
+            if (autoMon) {
+                log('info', '📟 Tự động mở Live Serial Monitor & kiểm tra status...');
+                await sleepMs(220);
+                await startMonitor(targetPort, true);
+            }
+        } catch (e) {
+            log('error', `❌ Nạp nhanh J1 thất bại: ${e.message || e}`);
+            $('statusText').textContent = '❌ Nạp nhanh J1 thất bại!';
+            try { if (targetPort && targetPort.readable) await targetPort.close(); } catch (_) {}
+        } finally {
+            $('flashBtn').disabled = false;
+        }
+        return;
+    }
+
+    // ===== PATH B: Full Flash Blank Board / ROM Bootloader (0x1000..0x10000) =====
     const use2x15m = !$('partLayoutSelect') || $('partLayoutSelect').value === '2x15m';
     const ptUrl = use2x15m ? 'firmware/partition-table-2x15m.bin' : 'firmware/partition-table.bin';
     log('info', `📥 Loading bootloader, ${use2x15m ? 'partition-table-2x15m (2×1.5MB)' : 'partition-table (2×1.0MB)'}, OTA data...`);
@@ -1357,21 +1771,19 @@ window.confirmFlash = async function() {
         log('error', `❌ Failed to load static binaries: ${e.message}`);
         return;
     }
-    
-    // Connect to ESP32
+
     $('flashBtn').disabled = true;
-    $('statusText').textContent = 'Đang kết nối...';
+    $('statusText').textContent = 'Đang kết nối Bootloader...';
     $('progressBar').style.display = 'block';
-    
+
     try {
-        // Reuse existing connection (from MAC read) or create new
         if (!esploader) {
-            // Disconnect old transport if port stuck open
-            if (transport) { try { await transport.disconnect(); } catch(e){} transport = null; }
-            const port = await selectPort();
+            if (transport) { try { await transport.disconnect(); } catch (e) {} transport = null; }
+            const port = pendingSelectedPort || await selectPort();
+            pendingSelectedPort = null;
             transport = new Transport(port, true);
-            const activeBaud = getActiveFlashBaud();
-            log('info', `🔌 Connecting to ESP32 (${activeBaud} baud)...`);
+            const activeBaud = Math.min(getActiveFlashBaud(), 460800);
+            log('info', `🔌 Connecting to ESP32 Bootloader (${activeBaud} baud)...`);
             const loaderOptions = {
                 transport, baudrate: activeBaud, romBaudrate: 115200,
                 terminal: { clean(){}, writeLine(data){ log('info', data); }, write(data){} }
@@ -1380,24 +1792,23 @@ window.confirmFlash = async function() {
             const chip = await esploader.main();
             log('success', `✅ Connected: ${chip}`);
         } else {
-            log('info', '🔌 Reusing existing connection...');
+            log('info', '🔌 Reusing existing Bootloader connection...');
+            pendingSelectedPort = null;
         }
         $('disconnectBtn').style.display = 'inline-flex';
-        
-        // Prepare flash data
+
         const flashData = [
             { data: arrayToStr(bootloader), address: FLASH_OFFSETS.bootloader },
             { data: arrayToStr(partitionTable), address: FLASH_OFFSETS.partition },
             { data: arrayToStr(otaData), address: FLASH_OFFSETS.otadata },
             { data: arrayToStr(patchedBuffer), address: FLASH_OFFSETS.app },
         ];
-        
+
         const totalSize = bootloader.length + partitionTable.length + otaData.length + patchedBuffer.length;
-        log('info', `📝 Flash layout: bootloader@0x1000, partition@0x8000, ota@0xD000, app@0x10000`);
-        log('info', `📊 Total: ${(totalSize/1024).toFixed(1)} KB`);
-        $('statusText').textContent = `Flashing ${(totalSize/1024).toFixed(0)} KB...`;
-        
-        // Flash
+        log('info', '📝 Flash layout: bootloader@0x1000, partition@0x8000, ota@0xD000, app@0x10000');
+        log('info', `📊 Total: ${(totalSize / 1024).toFixed(1)} KB`);
+        $('statusText').textContent = `Flashing ${(totalSize / 1024).toFixed(0)} KB...`;
+
         const flashOptions = {
             fileArray: flashData,
             flashSize: "keep",
@@ -1412,48 +1823,41 @@ window.confirmFlash = async function() {
                 $('statusText').textContent = `${names[fileIndex]}: ${pct}%`;
             }
         };
-        
+
         await esploader.writeFlash(flashOptions);
-        
+
         $('progressFill').style.width = '100%';
-        log('success', `✅ Flash hoàn tất! Device ID: ${newId}`);
+        log('success', `✅ Full Flash hoàn tất! Device ID: ${newId}`);
         $('statusText').textContent = `✅ Flash thành công! Device ID: ${newId}`;
-        
-        // QR đã hiện sẵn từ lúc nhập ID, chỉ cần scroll lên cho user thấy
+
         updateQRPreview(newId);
-        
-        // Thêm thiết bị vào danh sách lịch sử đã flash
         addFlashedDevice(newId);
-        
-        // Auto-increment Device ID
+
         if ($('autoIncrementCb').checked) {
             const nextId = incrementDeviceId(newId);
             $('deviceIdInput').value = nextId;
             localStorage.setItem('last_device_id', nextId);
             log('info', `➡️ Auto-increment: ${newId} → ${nextId}`);
         }
-        
-        // Hard reset & cleanup esptool connection
-        try { await transport.setDTR(false); await new Promise(r => setTimeout(r, 100)); await transport.setDTR(true); } catch(e){}
-        log('info', '🔄 Device reset');
-        
-        // Save port reference for monitor, then cleanup esptool
+
+        try { await transport.setDTR(false); await sleepMs(100); await transport.setDTR(true); } catch (e) {}
+        log('info', '🔄 Device reset (trên cáp J1 3 dây nếu mạch chưa tự boot hãy bấm nút RESET 1 cái)');
+
         const flashPort = transport ? transport.device : null;
-        try { await transport.disconnect(); } catch(e){}
+        try { await transport.disconnect(); } catch (e) {}
         transport = null;
         esploader = null;
         $('disconnectBtn').style.display = 'none';
-        
-        // Auto-start monitor
-        log('info', '📟 Auto-starting monitor...');
-        await new Promise(r => setTimeout(r, 1500)); // wait for device boot
-        await startMonitor(flashPort);
-        
+
+        if (autoMon) {
+            log('info', '📟 Tự động mở Live Serial Monitor...');
+            await sleepMs(1200);
+            await startMonitor(flashPort, true);
+        }
     } catch (e) {
         log('error', `❌ Flash failed: ${e.message || e}`);
         $('statusText').textContent = 'Flash thất bại!';
-        // Cleanup on error too
-        try { if (transport) await transport.disconnect(); } catch(ex){}
+        try { if (transport) await transport.disconnect(); } catch (ex) {}
         transport = null;
         esploader = null;
         $('disconnectBtn').style.display = 'none';
@@ -1462,54 +1866,115 @@ window.confirmFlash = async function() {
     }
 };
 
-window.cancelFlash = function() {
+window.cancelFlash = async function() {
     $('confirmDialog').style.display = 'none';
+    if (pendingButtonlessPort && pendingButtonlessPort.readable) {
+        try { await pendingButtonlessPort.close(); } catch (_) {}
+    }
+    pendingButtonlessPort = null;
+    pendingButtonlessProbe = null;
+    pendingSelectedPort = null;
 };
 
 window.disconnect = async function() {
     await stopMonitor();
     try {
         if (transport) { await transport.disconnect(); transport = null; esploader = null; }
-    } catch(e){}
+    } catch (e) {}
+    pendingButtonlessPort = null;
+    pendingButtonlessProbe = null;
+    pendingSelectedPort = null;
     $('disconnectBtn').style.display = 'none';
     $('monitorBtn').style.display = 'none';
     log('info', '⏏ Disconnected');
     $('statusText').textContent = 'Đã ngắt kết nối.';
 };
 
-// ===== Serial Monitor =====
+// ===== Serial Monitor + Interactive UART0 Commands =====
 function stripAnsi(str) {
     return str.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '').replace(/\[\d+m/g, '');
 }
 
-async function startMonitor(existingPort) {
+async function writeUartMonitorLine(cmd) {
+    const clean = String(cmd || '').trim();
+    if (!clean) return;
+    if (!monitoring || !monitorPort || !monitorPort.writable) {
+        await startMonitor(null, false);
+        await sleepMs(120);
+    }
+    if (!monitorPort || !monitorPort.writable) {
+        log('error', '❌ Chưa kết nối cổng Serial Monitor!');
+        return;
+    }
+    const writer = monitorPort.writable.getWriter();
+    try {
+        log('info', `➡️ [TX UART0] ${clean}`);
+        await writer.write(new TextEncoder().encode('\r\n' + clean + '\r\n'));
+    } finally {
+        writer.releaseLock();
+    }
+}
+
+window.sendMonitorCommand = async function() {
+    const inp = $('uartCmdInput');
+    if (!inp) return;
+    const cmd = inp.value.trim();
+    if (!cmd) return;
+    inp.value = '';
+    try {
+        await writeUartMonitorLine(cmd);
+    } catch (e) {
+        log('error', `❌ Gửi lệnh UART lỗi: ${e.message}`);
+    }
+};
+
+window.sendMonitorQuick = async function(cmd) {
+    try {
+        await writeUartMonitorLine(cmd);
+    } catch (e) {
+        log('error', `❌ Gửi lệnh nhanh "${cmd}" lỗi: ${e.message}`);
+    }
+};
+
+async function startMonitor(existingPort, autoQueryStatus = false) {
     if (monitoring) return;
     try {
         monitorPort = existingPort || await selectPort();
         if (!monitorPort.readable) {
-            await monitorPort.open({ baudRate: 115200 });
+            await monitorPort.open({ baudRate: 115200, bufferSize: 16384 });
         }
+        try { await monitorPort.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (_) {}
         monitoring = true;
         updateMonitorUI(true);
-        log('success', '📟 Serial Monitor started (115200 baud)');
-        
+        log('success', '📟 Live Serial Monitor started (115200 baud · 0-Reset J1 Safe)');
+
+        if (autoQueryStatus) {
+            setTimeout(() => {
+                if (monitoring && monitorPort && monitorPort.writable) {
+                    writeUartMonitorLine('status').catch(() => {});
+                }
+            }, 2400);
+        }
+
         const decoder = new TextDecoder();
         let lineBuffer = '';
-        
-        while (monitorPort.readable && monitoring) {
+
+        while (monitorPort && monitorPort.readable && monitoring) {
             monitorReader = monitorPort.readable.getReader();
             try {
                 while (monitoring) {
                     const { value, done } = await monitorReader.read();
                     if (done) break;
-                    lineBuffer += decoder.decode(value, {stream: true});
+                    lineBuffer += decoder.decode(value, { stream: true });
                     const lines = lineBuffer.split('\n');
-                    lineBuffer = lines.pop(); // keep incomplete line
+                    lineBuffer = lines.pop();
                     for (const line of lines) {
                         const clean = stripAnsi(line.trim());
                         if (clean) {
                             let cls = 'info';
-                            if (clean.length > 2 && clean[1] === ' ') {
+                            if (clean.includes('DV_PONG:') || clean.includes('OTA_OK') || clean.includes('[SYS]') || clean.includes('[UART_OTA]')) {
+                                cls = 'success';
+                            } else if (clean.length > 2 && clean[1] === ' ') {
                                 const c = clean[0];
                                 if (c === 'I') cls = 'success';
                                 else if (c === 'W') cls = 'warn';
@@ -1522,7 +1987,7 @@ async function startMonitor(existingPort) {
             } catch (e) {
                 if (monitoring) log('warn', `Monitor read error: ${e.message}`);
             } finally {
-                try { monitorReader.releaseLock(); } catch(e){}
+                try { if (monitorReader) monitorReader.releaseLock(); } catch (e) {}
                 monitorReader = null;
             }
         }
@@ -2191,7 +2656,7 @@ async function maybeAutoSwitchBoardFw(rec) {
 
 window.probeBoardFromUsbSerial = async function() {
     if (!('serial' in navigator)) {
-        alert('Trình duyệt không hỗ trợ Web Serial API (hãy mở bằng Chrome / Edge trên máy tính).');
+        alert('Trình duyệt không hỗ trợ Web Serial API (hãy mở bằng Chrome / Edge trên máy tính hoặc Android OTG).');
         return;
     }
     if (monitoring) await stopMonitor();
@@ -2199,8 +2664,23 @@ window.probeBoardFromUsbSerial = async function() {
     let reader = null;
     try {
         p = await selectPort();
+        log('info', '🔍 Đang dò mạch qua cổng USB J1 (DV_PING / DV_NETGET — 0 nhấn nút, 0 reset)...');
+        const fastProbe = await probeUart0RunningBoard(p);
+        if (fastProbe) {
+            if (fastProbe.devId && !fastProbe.devId.startsWith('PLACEHOLDER_')) {
+                $('deviceIdInput').value = fastProbe.devId;
+                $('otaDeviceIdDisplay').textContent = fastProbe.devId;
+                updateQRPreview(fastProbe.devId);
+            }
+            await applyDetectedUsbProbeToUI(fastProbe);
+            log('success', `✅ Nhận diện USB (0-Nút): ID=${fastProbe.devId || '?'} | FW=${fastProbe.fwLabel} | Mạch=${fastProbe.hw || '?'} | Heap=${(fastProbe.heap / 1024).toFixed(1)} KB${fastProbe.canButtonless ? ' | 🚀 Hỗ trợ Nạp Nhanh 0-Nút!' : ''}`);
+            $('statusText').textContent = `✅ Đã đọc USB: ${fastProbe.devId} (${fastProbe.hw || fastProbe.fwLabel})${fastProbe.canButtonless ? ' · Sẵn sàng nạp 0-Nút!' : ''}`;
+            return;
+        }
+
+        // Fallback for older Legacy FW (< 43.177): gentle RTS pulse + listen 2.5s boot log
         if (!p.readable) await p.open({ baudRate: 115200 });
-        log('info', '🔌 Đang reset nhẹ ESP32 qua cổng USB & lắng nghe log khởi động 2.6s để nhận diện mạch...');
+        log('info', '🔌 Mạch chưa phản hồi DV_PING → Đang lắng nghe log khởi động 2.5s để nhận diện mạch đời cũ...');
         try {
             await p.setSignals({ dataTerminalReady: false, requestToSend: true });
             await new Promise(r => setTimeout(r, 120));
@@ -2896,14 +3376,14 @@ function initMobileAndPlatformUI() {
         hasWebBle: ('bluetooth' in navigator),
     };
 
-    // Tune default baudrate: 230400 on Android OTG, 115200 on WebBLE, 460800 on Desktop PC
+    // Tune default baudrate: 230400 on Android OTG, 115200 on WebBLE, 921600 Turbo 0-Button on Desktop PC
     if ($('flashBaudSelect')) {
         if (!caps.hasNativeWebSerial && caps.hasWebUsb) {
             $('flashBaudSelect').value = '230400';
         } else if (!caps.hasNativeWebSerial && caps.hasWebBle) {
             $('flashBaudSelect').value = '115200';
         } else {
-            $('flashBaudSelect').value = '460800';
+            $('flashBaudSelect').value = '921600';
         }
     }
 
@@ -2913,26 +3393,26 @@ function initMobileAndPlatformUI() {
 
     if (caps.hasNativeWebSerial) {
         $('platIcon').textContent = '💻';
-        $('platTitle').textContent = 'Chế độ Máy Tính (Web Serial API gốc — Chrome / Edge)';
-        $('platBadge').textContent = 'USB Direct';
+        $('platTitle').textContent = 'Chế độ Máy Tính (Web Serial API gốc — Chrome / Edge · Nạp Nhanh J1 0-Nút 921600bps)';
+        $('platBadge').textContent = 'USB Direct · 0-Button Ready';
         $('platBadge').className = 'badge badge-ok';
-        $('platGuide').innerHTML = 'Hỗ trợ nạp trực tiếp mọi cáp <strong>CH340 / CH343 / CH9102 / CP2102 / FTDI / PL2303 / ESP32-S3</strong> cho cả <strong>FW Mới (50.285 PRO)</strong> &amp; <strong>FW Cũ (43.177)</strong>, đọc Serial Monitor &amp; cài IP Tĩnh qua USB.';
-        log('info', '🚀 Desktop WebSerial Mode: Sẵn sàng nạp cả FW Mới (PRO) & FW Cũ!');
+        $('platGuide').innerHTML = 'Hỗ trợ nạp trực tiếp 3 dây <strong>Header J1 KHÔNG CẦN NHẤN NÚT (~28s @ 921600 baud + Tự mở Monitor)</strong> trên mạch chạy FW Pro 50.292+, và tự động nạp Full Flash Mạch Trắng cho mọi cáp <strong>CH340 / CH343 / CH9102 / CP2102 / FTDI / PL2303 / ESP32-S3</strong> với cả <strong>FW Mới (50.297 PRO)</strong> &amp; <strong>FW Cũ (43.177)</strong>.';
+        log('info', '🚀 Desktop WebSerial Mode: Sẵn sàng nạp nhanh J1 0-Nút (50.297 PRO) & Full Flash Mạch Trắng!');
         return;
     }
 
     if (caps.hasWebUsb) {
         $('platIcon').textContent = '🤖';
-        $('platTitle').textContent = 'Điện Thoại Android — Đã Bật Nạp Trực Tiếp Qua Cáp OTG (WebUSB)!';
+        $('platTitle').textContent = 'Điện Thoại Android — Đã Bật Nạp Trực Tiếp Qua Cáp OTG (WebUSB · Hỗ Trợ Cả J1 0-Nút)!';
         $('platBadge').textContent = 'Android OTG Ready';
         $('platBadge').className = 'badge badge-ok';
         $('platGuide').innerHTML =
-            '✅ <strong>Quên đem laptop vẫn nạp trực tiếp Mạch Gateway Trắng 100%!</strong><br>' +
-            '1️⃣ Cắm đầu chuyển <strong>Type-C OTG</strong> vào điện thoại Android → nối cáp nạp <strong>CH340 / CP2102 / FTDI / PL2303 / Type-C</strong> vào mạch Gateway.<br>' +
-            '2️⃣ Chọn <strong>FW Mới (50.285 PRO)</strong> hoặc <strong>FW Cũ (43.177)</strong> + nhập Device ID (trống = tự đọc MAC <code>NM03-XXXX</code>) → bấm <strong>⚡ Flash Cáp Trực Tiếp</strong> và bấm <strong>OK</strong> trên hộp thoại xin quyền USB của Android!<br>' +
-            '3️⃣ Hỗ trợ đầy đủ cả <strong>Serial Monitor 115200</strong>, <strong>Đọc loại mạch từ USB</strong>, <strong>Ghi IP Tĩnh &amp; Wi-Fi qua USB</strong> và <strong>Tạo/In QR</strong> ngay trên điện thoại!';
+            '✅ <strong>Quên đem laptop vẫn nạp trực tiếp Mạch Gateway Trắng &amp; Mạch Đang Chạy 100%!</strong><br>' +
+            '1️⃣ Cắm đầu chuyển <strong>Type-C OTG</strong> vào điện thoại Android → nối 3 dây <strong>RXD · TXD · GND</strong> cáp <strong>CH340 / CP2102 / FTDI / PL2303 / Type-C</strong> vào Header J1 mạch Gateway.<br>' +
+            '2️⃣ Chọn <strong>FW Mới (50.297 PRO)</strong> hoặc <strong>FW Cũ (43.177)</strong> → bấm <strong>⚡ Flash Cáp Trực Tiếp</strong> (nếu mạch đang chạy FW Pro 50.292+ thì <strong>0 cần nhấn nút</strong>, tự giữ mã ID &amp; tự mở Monitor!).<br>' +
+            '3️⃣ Hỗ trợ đầy đủ cả <strong>Live Serial Monitor 115200 + Gửi lệnh UART</strong>, <strong>Đọc loại mạch 0-Nút từ USB</strong>, <strong>Ghi IP Tĩnh &amp; Wi-Fi qua USB</strong> và <strong>Tạo/In QR</strong> ngay trên điện thoại!';
         if ($('driverDownloadHint')) $('driverDownloadHint').style.display = 'none';
-        log('success', '🤖 Android OTG WebUSB Mode: Đã mở khóa nạp cáp trực tiếp CH340/CP2102/FTDI/CDC trên điện thoại!');
+        log('success', '🤖 Android OTG WebUSB Mode: Đã mở khóa nạp cáp trực tiếp (0-Nút J1 + Mạch Trắng) trên điện thoại!');
         return;
     }
 
@@ -2964,13 +3444,14 @@ function initMobileAndPlatformUI() {
     }
     if ($('usbProbeBoardBtn')) $('usbProbeBoardBtn').style.display = 'none';
     if ($('serialMonitorCard')) $('serialMonitorCard').style.display = 'none';
+    if ($('uartQuickBar')) $('uartQuickBar').style.display = 'none';
     if ($('usbNetConfigCard')) $('usbNetConfigCard').style.display = 'none';
     log('info', '🍎 iOS Safari Mode: Sẵn sàng đóng gói file Full Flash 0x0 cho Mạch Trắng + Tạo QR + Bắn OTA!');
 }
 
 initMobileAndPlatformUI();
 autoLoadFirmware();
-log('info', '📋 Chọn FW Mới (50.285 PRO) hoặc FW Cũ (43.177) → Nhập Device ID (trống = tự MAC) → Nạp cáp / Tải Full .bin');
+log('info', '📋 Chọn FW Mới (50.297 PRO) hoặc FW Cũ (43.177) → Bấm Flash Cáp Trực Tiếp (0-Nút J1 + Tự mở Monitor) hoặc Tải Full .bin');
 </script>
 </div><!-- /appContent -->
 

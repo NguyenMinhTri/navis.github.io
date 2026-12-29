@@ -40,8 +40,8 @@ th { background: var(--bg3); color: #cbd5e1; font-weight: 600; }
 <body>
 <div class="wrap">
   <div class="hero">
-    <h1>📱 Hướng Dẫn Thực Chiến: Quên Đem Máy Tính — Dùng ĐT Android &amp; iPhone Nạp Mạch Gateway Trắng</h1>
-    <p>Áp dụng trực tiếp trên <strong>navis.iotdaiviet.com/firmware-tool/ (v4.0)</strong> cho cả <strong>FW Mới (50.285 PRO Đa Mạch)</strong> &amp; <strong>FW Cũ (43.177 · 9 Dòng Mạch)</strong> kèm bảng phân vùng mở rộng <strong>2 × 1.5 MB OTA</strong>.</p>
+    <h1>📱 Hướng Dẫn Thực Chiến: Nạp Nhanh Header J1 (0 Cần Nhấn Nút + Tự Mở Monitor) &amp; Dùng ĐT Android / iPhone Nạp Mạch Trắng</h1>
+    <p>Áp dụng trực tiếp trên <strong>navis.iotdaiviet.com/firmware-tool/ (v4.1)</strong> cho cả <strong>FW Mới (50.297 PRO Đa Mạch)</strong> &amp; <strong>FW Cũ (43.177 · 9 Dòng Mạch)</strong> kèm chế độ <strong>Nạp Turbo 921600bps Không Nhấn Nút</strong>, <strong>Tự mở Live Monitor</strong> và bảng phân vùng mở rộng <strong>2 × 1.5 MB OTA</strong>.</p>
     <a class="back-btn" href="index.html">⬅️ Quay Lại Trang Nạp Firmware</a>
   </div>
 
@@ -94,15 +94,20 @@ th { background: var(--bg3); color: #cbd5e1; font-weight: 600; }
     <ol>
       <li><strong>Cắm thẳng 3 dây cáp USB-UART vào Header <code>J1</code> mạch <code>NM03</code> (Trái → Phải: <code>[ RXD | TXD | GND ]</code>):</strong>
         <code>RXD cáp → RXD (Chân 1 trái)</code> · <code>TXD cáp → TXD (Chân 2 giữa)</code> · <code>GND cáp → GND (Chân 3 phải)</code> <em>(mạch NM03 đã đảo sẵn đường mạch đồng bên trong — <strong>cắm thẳng đúng tên, KHÔNG đảo chéo dây!</strong>)</em>. Cấp nguồn <strong><code>12–24VDC</code></strong> vào domino 2 chân góc dưới cạnh cổng LAN, rồi cắm cáp USB vào ĐT Android qua đầu <strong>Type-C OTG</strong>.</li>
-      <li><strong>Thao tác 2 nút nhấn vào chế độ nạp (<code>Download Mode</code>):</strong> Trên đầu mạch cạnh khe Nano SIM có 2 nút đen (Trái = <code>CONFIG / IO0</code>, Phải = <code>RESET / EN</code>): <strong>Nhấn đè giữ đồng thời cả 2 nút <code>CONFIG + RESET</code></strong> → <strong>thả nút <code>RESET (Phải)</code> ra trước</strong> <em>(vẫn giữ CONFIG)</em> → sau <code>0.5s</code> <strong>thả nốt nút <code>CONFIG (Trái)</code></strong>. <em>(Mạch NM04 Type-C tự kích không cần bấm).</em></li>
-      <li><strong>Chọn Firmware trên Chrome Android:</strong>
+      <li><strong>2 chế độ nạp thông minh tự động nhận diện:</strong>
         <ul>
-          <li><strong>FW Mới (Khuyên dùng):</strong> Bấm lọc <code>⚡ FW Mới (50.xxx PRO)</code> → chọn <code>50.285 PRO ★ MASTER</code> → chọn đúng <strong>1 trong 9 dòng bo mạch</strong> ở ô bên dưới để trang web tự vá chân <code>HWPROF</code>.</li>
+          <li><strong>🚀 Mạch đang chạy FW Pro (từ 50.292+ trở lên — KHÔNG CẦN NHẤN NÚT!):</strong> Giữ nguyên mạch đang chạy, không cần chạm nút <code>CONFIG</code> hay <code>RESET</code>! Khi bấm <code>⚡ Flash Cáp Trực Tiếp</code>, trang web tự gửi <code>DV_PING</code> nhận diện mã trạm &amp; loại mạch, nạp thẳng qua UART0 (<code>921600 baud</code> trên PC ~28s / <code>230400 baud</code> trên Android OTG), tự khởi động lại và <strong>tự động mở Live Serial Monitor + kiểm tra <code>status</code></strong>!</li>
+          <li><strong>🧱 Mạch Trắng Xuất Xưởng / FW Cũ 43.xxx (1 lần đầu tiên):</strong> Trên đầu mạch cạnh khe Nano SIM có 2 nút đen (Trái = <code>CONFIG / IO0</code>, Phải = <code>RESET / EN</code>): <strong>Nhấn đè giữ đồng thời cả 2 nút <code>CONFIG + RESET</code></strong> → <strong>thả nút <code>RESET (Phải)</code> ra trước</strong> <em>(vẫn giữ CONFIG)</em> → sau <code>0.5s</code> <strong>thả nốt nút <code>CONFIG (Trái)</code></strong>. Trang web tự động chuyển sang nạp đầy đủ Bootloader + Partition <code>2×1.5MB</code> + App <em>(từ lần nạp kế tiếp trở đi sẽ 0 cần nhấn nút nữa!)</em>.</li>
+        </ul>
+      </li>
+      <li><strong>Chọn Firmware trên Chrome (PC hoặc Android):</strong>
+        <ul>
+          <li><strong>FW Mới (Khuyên dùng):</strong> Bấm lọc <code>⚡ FW Mới (50.xxx PRO)</code> → chọn <code>50.297 PRO ★ MASTER</code> → chọn đúng <strong>1 trong 9 dòng bo mạch</strong> ở ô bên dưới để trang web tự vá chân <code>HWPROF</code>.</li>
           <li><strong>FW Cũ:</strong> Bấm lọc <code>🛡️ FW Cũ (43.xxx · 9 Mạch)</code> → chọn đúng bản <code>43.177</code> của bo mạch.</li>
         </ul>
       </li>
-      <li><strong>Nhập Device ID</strong> (hoặc để trống để tự đọc địa chỉ MAC gốc <code>NM03-XXXX</code>), giữ phân vùng <strong><code>🧩 2×1.5 MB OTA</code></strong> và tốc độ <strong><code>230400 baud</code></strong>.</li>
-      <li>Bấm <strong><code>⚡ Flash Cáp Trực Tiếp</code></strong> → Bấm <strong>OK</strong> cho phép Chrome truy cập USB → Đợi <code>100%</code> rồi bấm nút <code>RESET</code> trên mạch 1 cái để chạy code mới!</li>
+      <li><strong>Nhập Device ID</strong> (nếu nạp lên mạch đang chạy FW Pro có thể để trống để tự giữ nguyên Device ID hiện tại; nếu nạp mạch trắng để trống sẽ tự đọc MAC gốc <code>NM03-XXXX</code>), giữ phân vùng <strong><code>🧩 2×1.5 MB OTA</code></strong> và tích <strong><code>📟 Tự mở Live Monitor ngay sau khi Flash</code></strong>.</li>
+      <li>Bấm <strong><code>⚡ Flash Cáp Trực Tiếp</code></strong> → Bấm <strong>OK</strong> cho phép truy cập USB → Nạp xong <code>100%</code> mạch tự chạy code mới và mở sẵn ô <strong>Console &amp; Live UART0 Monitor</strong> (có thể bấm nhanh các nút <code>status</code>, <code>tags</code>, <code>logs</code>, <code>prov3</code>, <code>prov5</code> để kiểm tra trực tiếp)!</li>
     </ol>
     <div class="tip">💡 <strong>Mẹo trên máy Oppo / Vivo / Realme:</strong> Nếu cắm đầu OTG chưa thấy đèn cáp sáng, vào <em>Cài đặt → Kết nối OTG (OTG Connection)</em> gạt <strong>Bật</strong>. Máy Samsung / Xiaomi / Pixel tự nhận ngay.</div>
   </div>
@@ -111,7 +116,7 @@ th { background: var(--bg3); color: #cbd5e1; font-weight: 600; }
     <h2>3️⃣ Quy Trình Nạp Bằng iPHONE / iPAD (iOS Safari · Đầu Chuyển 50k)</h2>
     <p>Để sẵn trong cặp 1 đầu chuyển <strong><code>Navis Pocket Bridge</code></strong> (mạch <code>ESP32-S3-Zero</code> hoặc <code>ESP32-C3 SuperMini</code> đã nạp <code>navis_pocket_flasher.ino</code>, cắm thẳng đúng tên vào Header <code>J1</code> mạch <code>NM03</code> y hệt cáp USB-UART: <code>RX đầu chuyển (IO18/IO20) → chân RXD (Trái J1)</code>, <code>TX đầu chuyển (IO17/IO21) → chân TXD (Giữa J1)</code>, <code>GND → GND (Phải J1)</code> + cấp nguồn <code>12–24VDC</code> cho mạch):</p>
     <ol style="margin-top:8px;">
-      <li><strong>Bước 1 (Trên Safari 4G):</strong> Mở trang Flasher → chọn <strong>FW Mới 50.285 PRO</strong> (kèm dòng mạch) hoặc <strong>FW Cũ 43.177</strong> → nhập <strong>Device ID</strong> → bấm nút xanh <strong><code>📦 1. Tải File Full Flash Mạch Trắng (0x0 .bin)</code></strong> để lưu file gộp (~1.06 MB) vào mục <em>Tệp (Files)</em> trên iPhone.</li>
+      <li><strong>Bước 1 (Trên Safari 4G):</strong> Mở trang Flasher → chọn <strong>FW Mới 50.297 PRO</strong> (kèm dòng mạch) hoặc <strong>FW Cũ 43.177</strong> → nhập <strong>Device ID</strong> → bấm nút xanh <strong><code>📦 1. Tải File Full Flash Mạch Trắng (0x0 .bin)</code></strong> để lưu file gộp (~1.06 MB) vào mục <em>Tệp (Files)</em> trên iPhone.</li>
       <li><strong>Bước 2 (Cắm vào mạch trắng):</strong> Cắm dây đầu chuyển vào Header <code>J1</code> mạch Gateway trắng, cấp nguồn <code>12–24VDC</code> cho mạch (đầu chuyển lấy nguồn 5V từ cổng Type-C iPhone 15/16/17 hoặc sạc dự phòng), bấm 2 nút <code>CONFIG + RESET</code> vào Download Mode và kết nối Wi-Fi <strong><code>Navis-Cable-Flasher</code></strong> (mật khẩu <code>12345678</code>).</li>
       <li><strong>Bước 3 (Bắn Flash 14 giây):</strong> Mở <strong><code>http://192.168.4.1</code></strong> trên Safari → chọn file <code>DaiViet_FULL_0x0_...bin</code> vừa tải → bấm <strong><code>⚡ Nạp Vào Mạch Gateway Ngay</code></strong> → 14 giây sau mạch trắng nạp xong cả Bootloader + Partition <code>2×1.5MB</code> + Firmware!</li>
     </ol>
